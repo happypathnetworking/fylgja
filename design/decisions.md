@@ -157,6 +157,7 @@ already have been weighed.
 | [D-130](#d-130) | The development sources as built in both repositories: a demonstration's port check of its own source alone, `fylgja-examples`' NetBox on `192.0.2.0/24` and its Infrahub on a network Docker chooses, and the NetBox trim's two more removals | The API and its clients |
 | [D-131](#d-131) | `fylgja-examples` and 1.1.0's candidate as built: the core's base install pinned with `[server]` in the `dev` extra, a candidate branch that names TestPyPI as an index of its own, and the readers' floors moved with the release's test unchanged | Process and repository |
 | [D-132](#d-132) | 1.1.0's candidate accepted as made: `1.1.0rc1` installed from TestPyPI, both demonstrations passed from a clone of `fylgja-examples` at its candidate branch, `nornir-ospf`'s in the same clone, and each tier here whole on the candidate's commit | The project and its shape |
+| [D-133](#d-133) | Maintenance is a lane of its own: a pass each month, an issue with a note for each change, and a release on the maintainer's word | Process and repository |
 
 The [Parked](#parked) and [Open questions](#open-questions) sections follow the entries.
 
@@ -8689,6 +8690,7 @@ The bound:
 
 **Status:** Accepted at the baseline (2026-10-31); added to by [D-080](#d-080) on 2026-11-09:
 how the flow runs for a phase.
+Added to by [D-133](#d-133) on 2026-12-02: how the project is kept between phases.
 
 #### Context
 
@@ -8832,6 +8834,8 @@ where every document links.
 [core.md](core.md#sequence)'s "Sequence", what gives each plan the review a pull request would,
 and where the build's working records live. D-033 stands, and binds every change that is not a
 phase as before.
+Added to by [D-133](#d-133) on 2026-12-02: maintenance, a lane beside the phase's, whose
+session pushes its own branches; a phase's still pushes nothing unless asked.
 
 #### Context
 
@@ -9826,6 +9830,141 @@ How the candidate's branch takes TestPyPI:
 - A change of the example that needs a server extra of the core's at run time would move its
   dependency out of the `dev` extra.
 - The candidate's branch carries an index and two test edits that 1.1.0's commit there undoes.
+
+<a id="d-133"></a>
+### D-133 — Maintenance is a lane of its own: a pass each month, an issue with a note for each change, and a release on the maintainer's word
+
+**Status:** Accepted 2026-12-02. Adds to [D-033](#d-033) and [D-080](#d-080): how the project
+is kept between phases. Both stand: a phase is built as D-080 says, and D-033's two rules, a
+decision entry where a decision changes and a behaviour read before code rests on it, bind a
+maintenance change as they bind every other.
+
+#### Context
+
+D-033 says how a change is made and D-080 how a phase is built, and both are for adding
+something. Nothing says how the project is kept. Each reader's README has an upgrade
+procedure and [CONTRIBUTING.md](../CONTRIBUTING.md) a release procedure, and nothing says when
+either is run. CI runs the pure tier alone: the live, cluster and contract tiers ran when a
+phase needed them, and between phases not at all. No pin moved unless a phase moved it.
+
+An audit of the tree on 2026-12-02 read what that had cost. The three readers were built one
+after another, each from the last and better than it, and nothing carried an improvement back:
+the Nautobot reader raises its "answered no JSON" error outside the `except` block, so that the
+decode error and the body it holds are not kept as the error's context, and the two older
+readers still raise it inside, where `from None` hides that context and keeps it; each reader's import test forbids only the readers there were
+when it was written. The development Infrahub's variables in `local/.env` are Infrahub's own
+names where NetBox's and Nautobot's are `FYLGJA_*`, and its reader reads with the admin's
+token where theirs have an account of their own. `README.md` installed two of the three
+readers. None of it is a phase, and under D-033 alone each would be found only when someone
+next looked.
+
+#### Options considered
+
+How the work is shaped:
+
+- **Small phases.** Not taken: a design section, plans, an integration branch and ledgers are
+  sized for several plans that land together, and most of this work is one change that
+  stands alone.
+- **D-033 as it is, a change at a time.** Not taken: it says how one change is made, and
+  nothing in it finds the work or says when it is looked for.
+- **A lane of its own.** Chosen.
+
+What starts it:
+
+- **Events alone**: an upstream's release, a report, a failed run. Not taken: nothing fails
+  when a pin goes stale or two readers drift apart, so drift is found only when someone looks.
+- **A scheduled agent that detects and files.** Not taken: it cannot reach the development
+  host or the cluster, and the tiers that need them are most of what there is to read.
+- **A fixed rhythm**, a pass each month in a session the maintainer starts. Chosen.
+
+Where pending work is kept:
+
+- **The repository's own records alone**: the open questions, and `local/`. Not taken: `local/`
+  is one checkout's, and an open question is a limit of a release, not a thing to do.
+- **A tracker apart from the code.** Not taken: a second system with no tie to a commit or a
+  pull request, for a project whose code and reviews are on GitHub.
+- **GitHub Issues**, in each repository. Chosen.
+
+How much the health run reads:
+
+- **Only the tiers a change touches.** Not taken: that was the practice, and under it a
+  deadline sized from one run of Infrahub's reads failed later on the same code, the reads
+  having doubled in two days (`.claude/skills/build-phase/SKILL.md` keeps the lesson).
+- **A tier in turn each pass.** Not taken: a break could go three passes unseen.
+- **Every tier CI does not run, in both repositories, at every pass.** Chosen.
+
+What the session may do without asking again:
+
+- **Nothing outside the checkout**, as a phase's session. Not taken: an issue and a pull
+  request are how the lane keeps its record, and each would wait on a word.
+- **Merge its own pull requests when they are green.** Not taken: `main` would change with no
+  eye of the maintainer's on the change.
+- **Push its own branches, open pull requests and file issues; never merge.** Chosen.
+
+When a fix is released:
+
+- **At each pass.** Not taken: every pass that landed a fix would carry the release
+  procedure, whatever the fix is worth.
+- **By a written trigger.** Not taken: what a release is worth is the maintainer's to judge.
+- **On the maintainer's word.** Chosen, with each pass saying what waits.
+
+#### Decision
+
+- **Maintenance is a third lane**, beside a change (D-033) and a phase (D-080).
+  [CONTRIBUTING.md](../CONTRIBUTING.md#how-maintenance-is-done) states it, and
+  `.claude/skills/maintain/` is the procedure an agent follows. CONTRIBUTING is right where
+  the two disagree.
+- **It is a phase, and not maintenance**, when it adds a capability, a reader or a driver;
+  when it adds a format, a route, a command or a setting; or when its parts must land
+  together. Changing what [major version 1 holds](../docs/compatibility.md) waits for a major
+  version, and is never maintenance. Everything else is maintenance, an addition that page
+  lets a minor release make to what is there among it: a rule id, a finding, an exported name,
+  a member of an answer. A new major version of a source of truth starts as a maintenance
+  issue whose note says which it is.
+- **A pass is made each month**, in a session the maintainer starts on the development host.
+  It runs every tier CI does not, in this repository and in `fylgja-examples`, on `main` as it
+  stands; reads each pin against its upstream, and GitHub's security alerts; files what it
+  finds; and works the issues in a stated order until the maintainer ends it.
+- **Pending work is an issue** on GitHub, in the repository it changes, labelled by its kind
+  and by whether a user would see the change in a wheel.
+- **A maintenance change is an issue, a branch, one review and a pull request.** Anything
+  larger than a fix to one file has a note in its issue before its code: its intent, what it
+  touches, what it leaves, how it is verified, and whether it reaches the wheels. The note is
+  the design document D-033 asks for. One fresh reviewer reads the diff before the pull
+  request is opened.
+- **Starting a pass asks for this and no more.** On GitHub, in both repositories: the session
+  pushes branches named `maint/*`, opens pull requests from them, and files and comments on
+  issues. It never merges, never pushes `main` or a tag, and never changes a repository's
+  settings. On the development host: the health run's make targets, which start and stop the
+  development sources and twins. On the cluster: the tiers that read it; deploying an image to
+  it is asked about at the pass's opening.
+- **A security alert is worked first and said last.** One on a dependency becomes an issue
+  that names the dependency and the version it moves to, and nothing of the alert. One on the
+  project's own code is the maintainer's to route by [SECURITY.md](../SECURITY.md).
+- **A pin moves by the rule it was chosen by**: to a release at least two weeks old
+  ([CONTRIBUTING.md](../CONTRIBUTING.md#tooling)). A source of truth's version moves by its
+  reader's own upgrade procedure, and one version of each is supported, the newest the reader
+  passed on.
+- **A release is the maintainer's word.** A change a user would see in a wheel adds a line to
+  the changelog, and the first such after a release moves `VERSION` and heads the changelog
+  `unreleased`, in the same pull request. Each pass ends by saying how many such changes wait
+  and since when.
+- **The tracker is public.** No issue holds a site's value, a token or a password. A
+  hardening change is described by what changes, and a vulnerability goes the way
+  [SECURITY.md](../SECURITY.md) says, never into an issue.
+
+#### Consequences
+
+- `main` gains commits between phases. A phase's integration branch brings `main` in before it
+  lands, as D-080's procedure already has it.
+- What the audit of 2026-12-02 found is the lane's first issues. This entry decides none of
+  them: each is decided, where it decides anything, by its own entry.
+- A fix can wait unreleased for as long as the maintainer leaves it. The pass's closing count
+  is what keeps that a choice.
+- [CONTRIBUTING.md](../CONTRIBUTING.md) still says outside issues are not taken; the issues
+  are the project's own.
+- The procedure is amended at each pass's close with what the pass taught.
+- The new terms are in [glossary.md](../docs/glossary.md).
 
 ## Parked
 

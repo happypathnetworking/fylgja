@@ -291,6 +291,11 @@ is its branch read at its head, after the *branch point* and the *marks*
 ([D-088](../design/decisions.md#d-088)). A NetBox change's head is its branch as the rehearsal
 reads it, at no instant, after `main` and the marks ([D-097](../design/decisions.md#d-097)).
 
+**Health run** — The first act of a *maintenance pass*: every tier CI does not run, the live,
+cluster and contract tiers here and `fylgja-examples`' own, on `main` as it stands, one at a
+time, each tier's exit status and time recorded. A tier that fails, or that took half again as
+long as at the last pass, is worked before anything else ([D-133](../design/decisions.md#d-133)).
+
 **`hot_add_ports`** — A platform package's statement of whether a port added after boot
 appears in the network operating system when a link to it is added live. cEOS: `false`.
 
@@ -355,6 +360,17 @@ for or cannot build is refused there, and nothing is made
 **Lossy** — A rename that drops a placeholder of its rule's match, so that two production
 names can land on one runtime port. The plan counts lossy mappings and shared ports per
 deployment, and omits an uncabled interface whose port a cabled one holds (`shared`).
+
+**Maintenance note** — The body of a maintenance issue, written before its code where the
+change is larger than a fix to one file: its intent, what it touches, what it leaves, how it is
+verified, and whether it reaches the wheels. It is the design document of a change of that size
+([D-133](../design/decisions.md#d-133)).
+
+**Maintenance pass** — The month's round of keeping the project between *build phases*, in a
+session the maintainer starts on the development host: the *health run*, each pin read against
+its upstream, what is found filed as issues, and the issues worked in a stated order, each as
+an issue, a branch, one review and a pull request the maintainer merges
+([D-133](../design/decisions.md#d-133)).
 
 **Mapping row** — One row of a bundle's mapping per blueprint interface: the device, the
 production interface name, the rule that matched, the *disposition* (`cabled`, `uncabled`,

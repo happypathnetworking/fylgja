@@ -46,9 +46,15 @@ reference the Infrahub reader and the example were written against.
   `design/verified-facts.md`.
 - **Never echo, log or persist a token or a password.** `local/.env` holds every value.
 - **Commit with a conventional-commit message whose body says why.** Never commit `local/`.
-  Never push without being asked.
+  Never push without being asked: a maintenance pass the maintainer starts asks for branches
+  named `maint/*` and no other, and never for `main` or a tag (D-133).
 - **A phase is built by the procedure in `.claude/skills/build-phase/SKILL.md`**
   (`CONTRIBUTING.md`, "How a phase is built"): settle, plan, execute, land.
+- **The project is kept between phases by the procedure in `.claude/skills/maintain/SKILL.md`**
+  (`CONTRIBUTING.md`, "How maintenance is done"): a pass each month, and for each change an
+  issue with its note, a branch, one review and a pull request (D-133). It is a phase instead
+  when it adds a capability, a reader, a driver, a format, a route, a command or a setting, or
+  when its parts must land together.
 
 ## Build and test
 

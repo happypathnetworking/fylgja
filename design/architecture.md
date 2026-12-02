@@ -689,7 +689,9 @@ or formats is here. This repository holds no bridge between the two formats
 | `VERSION`, `CHANGELOG.md` | The one version of every distribution, which each build reads, and what each release changed for a user with its known limits ([D-106](decisions.md#d-106), [D-113](decisions.md#d-113)) |
 | `readme_links.py`, `build-constraints.txt` | What each published build shares: the function that writes a README's relative links into the tag's tree for its description on PyPI ([D-114](decisions.md#d-114)), and the backend's version `make wheels` builds with ([D-113](decisions.md#d-113)) |
 | `.github/workflows/` | CI (`ci.yml`): lint, the pure tier, the link check, the wheel check and the image check on each push to `main` and each pull request; and the publishing (`publish.yml`), which a version's tag starts: the gates and the four wheels, an upload job for each behind an environment the maintainer approves, and for a release its GitHub release ([D-113](decisions.md#d-113)) |
-| `CONTRIBUTING.md` | How to set up, build, test and change Fylgja |
+| `CONTRIBUTING.md` | How to set up, build, test and change Fylgja, how a phase is built and how the project is kept between phases |
+| `.claude/skills/` | The procedures an agent follows, each stated for people in `CONTRIBUTING.md`: `build-phase/`, a phase's four stages ([D-080](decisions.md#d-080)), and `maintain/`, the monthly pass and a maintenance change ([D-133](decisions.md#d-133)) |
+| `.github/ISSUE_TEMPLATE/` | The project's own two issues: a maintenance pass's checklist and record, and a maintenance change's note ([D-133](decisions.md#d-133)) |
 
 ## 7. Open questions
 

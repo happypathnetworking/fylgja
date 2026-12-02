@@ -160,6 +160,98 @@ statement for people, and is the one that is right where the two disagree.
    - the build's records (ledgers, briefs, reviews, rulings, run logs) go to
      `local/sdd/phase-N/`.
 
+## How maintenance is done
+
+Between phases the project is kept by a third lane ([D-133](design/decisions.md#d-133)): a
+pass each month, and for each change an issue, a branch, one review and a pull request. The
+procedure an agent follows is [`.claude/skills/maintain/`](.claude/skills/maintain/SKILL.md);
+this section is its statement for people, and is the one that is right where the two disagree.
+
+**It is a phase, and not maintenance**, when it adds a capability, a reader or a driver; when
+it adds a format, a route, a command or a setting; or when its parts must land together.
+Changing what [major version 1 holds](docs/compatibility.md) waits for a major version, and is
+never maintenance. Everything else is maintenance: an upstream's new release, a pin, a fix, two
+things that should match brought to one form, a stale sentence. So is an addition that page
+lets a minor release make to what is there, a rule id, a finding, an exported name or a member
+of an answer, and it makes the next release a minor.
+
+**A pass** is made each month, in a session the maintainer starts on the development host.
+
+1. **Open.** `main` is clean and level with `origin`. The pass has an issue of its own,
+   `Maintenance pass YYYY-MM`, and saves what it runs under `local/maintenance/YYYY-MM/`.
+2. **The health run**, on `main` as it stands, before anything is changed: every tier CI does
+   not run ([Test tiers](#test-tiers)), then `fylgja-examples`' own, one at a time, with
+   `local/.env` loaded again after each target that writes it. Each tier's exit status and its
+   time are recorded, and a tier that could not run is recorded as not run, never as passed. A
+   tier that fails, or that took half again as long as at the last pass, is an issue, worked
+   before any other but a security alert.
+3. **Detect.** Each pin is read against its upstream's newest release that is at least two
+   weeks old, the rule of [Tooling](#tooling), which states most of them;
+   [`upstreams.md`](.claude/skills/maintain/upstreams.md) lists every one, with where it is
+   written and where its releases are read. GitHub's security alerts are read, and so are the
+   issues opened since the last pass. An alert on a dependency becomes a `pin` issue that
+   names the dependency and the version it moves to, and nothing of the alert.
+4. **File.** Each thing found is an issue, in the repository it changes, with the label
+   `maintenance`, one kind, and `ships`, `needs-live` or `examples` where they hold.
+
+   | Kind | What it is |
+   |---|---|
+   | `upstream` | A new release of a source of truth, a runtime or a network operating system |
+   | `pin` | A tool's, a dependency's, an action's or an image's version |
+   | `fix` | Something that does not do what its documents say |
+   | `normalize` | Things that should match brought to one form, and the tests that keep them so |
+   | `docs` | A sentence that is no longer true, or a page's structure |
+   | `process` | The lane itself and its tools |
+
+   `ships` says a user would see the change in a wheel; `needs-live` that a live tier must
+   run for it; `examples` that `fylgja-examples` changes with it.
+5. **Work**, in this order, until the maintainer ends the pass: a security alert, a broken
+   health run, `upstream`, `pin`, `fix`, `normalize`, `docs`; a `process` issue when it blocks
+   one of the others, and otherwise last.
+6. **Close.** The pass's issue is given what was run and read, what moved, what was filed, and
+   how many `ships` changes wait unreleased and since when. What the pass taught amends the
+   procedure.
+
+**A maintenance change**:
+
+- **Its note.** Anything larger than a fix to one file has a note in its issue before its
+  code: intent; what it touches; what it leaves; how it is verified; whether it reaches the
+  wheels; and whether it changes a decision or rests on a behaviour not yet read. The note is
+  the design document "How a change is made" asks for.
+- **The two rules of any change hold**: a changed decision is a new entry in
+  [decisions.md](design/decisions.md), and a behaviour of a running system is read, and
+  recorded in [verified-facts.md](design/verified-facts.md), before code rests on it.
+- **Its branch** is `maint/<issue>-<what>`, cut from `main`.
+- **Its gates** are `make lint`, `make test`, `make linkcheck` and `make wheelcheck`, and the
+  live tier it touches. Then one fresh reviewer reads the diff, for at most three rounds; what
+  is still open goes into the pull request's description.
+- **Its pull request** closes its issue (`Closes #n`). The session that built it pushes the
+  branch and opens the pull request, and merges nothing: the maintainer merges it, as one
+  commit whose body says why.
+- **A source of truth's version** moves by its reader's own procedure
+  ([Infrahub](readers/infrahub/README.md#upgrading-infrahub),
+  [NetBox](readers/netbox/README.md#upgrading-netbox),
+  [Nautobot](readers/nautobot/README.md#upgrading-nautobot)). One version of each is
+  supported, the newest the reader passed on.
+- **A change a user would see in a wheel** adds a line to [CHANGELOG.md](CHANGELOG.md). The
+  first such after a release also moves `VERSION` to the next patch version, or the next minor
+  where the change adds something, with each reader's floor on the core, and heads the
+  changelog `unreleased` ([Releasing](#releasing)), in the same pull request. A change that
+  reaches a wheel and changes nothing a user sees, a rename inside a module or a comment, adds
+  no line. Tagging and publishing stay the maintainer's.
+
+**Starting a pass asks for this and no more.** On GitHub, in this repository and in
+`fylgja-examples`: the session pushes branches named `maint/*`, opens pull requests from them,
+and files and comments on issues. It never merges, never pushes `main` or a tag, and never
+changes a repository's settings. On the development host: the health run's make targets,
+which start and stop the development sources and twins and remove what they started. On the
+cluster: the two tiers that read it; deploying an image to it is asked about at the pass's
+opening.
+
+**The issues are public.** None holds a host name, an address, a token or a password. A
+hardening change is described by what changes, and a vulnerability goes the way
+[SECURITY.md](SECURITY.md) says, never into an issue.
+
 ## Tooling
 
 | Tool | Version | Notes |

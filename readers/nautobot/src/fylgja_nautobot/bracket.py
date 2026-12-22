@@ -26,8 +26,11 @@ head among them: the renders before it used the older templates. So a read is re
 template repository, and the next read finds the head already fetched. Each `read.moved` gives both values, and ends in
 the remedy, read again; the reader does not read again by itself.
 
-What the bracket does not see: a row pruned while another becomes visible late, which cancel in the count; and a
-refresh of a dynamic group's stored members by the job `RefreshDynamicGroupCaches`, which writes no changelog row. The
+What the bracket does not see: a row pruned while another becomes visible late, which cancel in the count; and what
+Nautobot writes no changelog row for. A relationship's association made or deleted is one, and the account joining or
+leaving a user group another (the same facts, "Nautobot 3.2.11 with Golden Config 3.1.0"): between two renders either
+gives configurations of two states, where a template renders the associations, or what the group let the account view. A
+refresh of a dynamic group's stored members by the job `RefreshDynamicGroupCaches` is a third. The
 read holds the stored members to the group's filter when it lists them, inside the bracket (groups.py), so a
 membership stale then refuses the read, by `group.stale`, whose remedy is that refresh.
 """

@@ -439,6 +439,7 @@ UNQUESTIONED = (
     "A core remembers in memory alone",
     "A Ctrl-C while the server starts",
     "A read of `main` at a past time",
+    "Nautobot writes no changelog row",
 )
 """The known limits with no open question: each the opening words of its own bullet."""
 NAMED = {

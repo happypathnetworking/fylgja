@@ -23,7 +23,7 @@ ROOT = READER.parents[1]
 SUPPORTED_HEADING = "## Supported Nautobot versions"
 UPGRADE_HEADING = "## Upgrading Nautobot"
 FACTS_HEADING = "## Nautobot 3.2.8 with Golden Config 3.0.8"
-"""The section of `design/verified-facts.md` the upgrade table's facts are read from: the pair `SUPPORTED` names."""
+"""The section of `design/verified-facts.md` the upgrade table's facts are read from: `SUPPORTED`'s first pair."""
 COMMAND_HEADING = "## The command"
 PROG = "fylgja-nautobot"
 MEMBERS = ("device", "interface", "link", "probe")

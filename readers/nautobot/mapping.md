@@ -82,9 +82,12 @@ listed whole, by its `read.incomplete`, carrying the 400's words; where nothing 
 raised. A render's `render.device.unknown`, and its `render.unavailable` of a 400, are weighed the
 same way: where the close moved, the read is `read.moved` and the render files nothing; else the
 render's error stands. **What the bracket does not see**: a row pruned from the changelog while
-another becomes visible late, which cancel in the count; and a refresh of a dynamic group's stored
-members by the job `RefreshDynamicGroupCaches`, which writes no row
-([verified-facts.md](../../design/verified-facts.md)). A save of the group writes one, an update of
+another becomes visible late, which cancel in the count; and what Nautobot writes no row for
+([verified-facts.md](../../design/verified-facts.md)): a relationship's association made or deleted,
+which a template may render; the reader's account joining or leaving a user group, which changes what
+a render sees; and a refresh of a dynamic group's stored members by the job
+`RefreshDynamicGroupCaches`. Either of the first two between two renders gives configurations of two
+states. A save of the group writes one, an update of
 `extras.dynamicgroup`, and is seen. The read holds the stored members to the group's filter when
 it lists them (the groups, below), so a membership stale then refuses the read; a refresh by the
 job after that list and before the renders is not seen, and brings the stored members to the

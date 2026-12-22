@@ -36,7 +36,7 @@ UNVERIFIED = Finding(
     rule="nautobot.version.unverified",
     severity="warning",
     object="3.2.9/3.0.8",
-    message="Nautobot is version 3.2.9 with Golden Config 3.0.8, and this reader is verified on 3.2.8 alone.",
+    message="Nautobot is version 3.2.9 with Golden Config 3.0.8, and this reader is verified on two pairs alone.",
 )
 
 

@@ -229,12 +229,14 @@ def warnings(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
 
 def test_connect_reads_both_versions(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.DEBUG, logger="fylgja.nautobot")
-    assert SUPPORTED == (("3.2.8", "3.0.8"),)
+    assert SUPPORTED == (("3.2.8", "3.0.8"), ("3.2.11", "3.1.0"))
     served = Served()
     with opened(served) as conn:
         assert (conn.version, conn.golden_config, conn.unverified) == ("3.2.8", "3.0.8", None)
         assert repr(conn) == "Nautobot(version='3.2.8', golden_config='3.0.8')", "the repr holds the versions alone"
     assert [(r.method, r.url.path) for r in served.requests] == [("GET", "/api/status/")]
+    with opened(Served(version="3.2.11", apps={"nautobot_golden_config": "3.1.0"})) as conn:
+        assert (conn.version, conn.golden_config, conn.unverified) == ("3.2.11", "3.1.0", None)
     assert warnings(caplog) == []
 
     for version, apps, unverified in [

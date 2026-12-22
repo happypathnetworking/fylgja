@@ -167,6 +167,7 @@ passed whole on 2026-11-20, `nautobot/`'s 15 tests and the reader's 41, in about
 | Nautobot | Golden Config | Passed on |
 |---|---|---|
 | 3.2.8 | 3.0.8 | 2026-11-20 |
+| 3.2.11 | 3.1.0 | 2026-12-23 |
 
 ## Upgrading Nautobot
 
@@ -224,8 +225,9 @@ does not ask for and cannot prevent, a token with writing disabled included: Gol
 branch at every render and saves a head newer than the one it holds. A read during which a push is first fetched is
 refused once, `read.moved`, and the next read finds the head already fetched.
 
-A write to any object anywhere in Nautobot while a read runs adds a changelog row and refuses that read, not only a
+A write to any object anywhere in Nautobot that adds a changelog row while a read runs refuses that read, not only a
 write to what is in scope ([D-118](../../design/decisions.md#d-118)), so a busy instance should expect to read again.
+The few writes that add no row are under "What the bracket does not see", below.
 
 It takes Nautobot's token, sent as `Authorization: Token <key>`. Its account needs no superuser, and no right to write
 ([verified-facts.md](../../design/verified-facts.md), "Nautobot 3.2.8 with Golden Config 3.0.8"). It needs `view`, with
@@ -265,7 +267,10 @@ Beyond these, the reader's limits are known and not hidden:
   or the key `id`, is not checked (`group.unchecked`, a warning).
 - **What the bracket does not see.** `RefreshDynamicGroupCaches` writes no changelog row, so a refresh is a change the
   reader cannot see, and the remedy of `group.stale` is one: read again after it. A row pruned from the changelog while
-  another becomes visible late cancels in the count.
+  another becomes visible late cancels in the count. Nautobot writes no row either for a relationship's association made
+  or deleted, or for an account joining or leaving a user group, so where a template renders the associations, or the
+  reader's account views what it renders by a group's grant, such an edit made during a read can give a blueprint of
+  two states with no finding: leave both alone while a read runs.
 - **A group granting the account more cannot be found.** Nautobot's API shows no user's groups and no permission's
   users, so the seed refuses an account that a permission outside the fourteen names, and cannot refuse one a group
   reaches; a token list names no owner (the reader's token carries the description `fylgja-reader`); and a replaced

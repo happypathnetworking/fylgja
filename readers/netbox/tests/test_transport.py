@@ -159,17 +159,20 @@ def warnings(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
 
 def test_connect_reads_both_versions(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.DEBUG, logger="fylgja.netbox")
-    assert SUPPORTED == (("4.7.5", "1.2.3"),)
+    assert SUPPORTED == (("4.7.5", "1.2.3"), ("4.7.6", "1.2.4"))
     served = Served()
     with opened(served) as conn:
         assert (conn.version, conn.branching, conn.unverified) == ("4.7.5", "1.2.3", None)
         assert repr(conn) == "NetBox(version='4.7.5', branching='1.2.3')", "the repr holds the two versions alone"
     assert [(r.method, r.url.path) for r in served.requests] == [("GET", "/api/status/")]
+    with opened(Served(version="4.7.6", plugins={"netbox_branching": "1.2.4"})) as conn:
+        assert (conn.version, conn.branching, conn.unverified) == ("4.7.6", "1.2.4", None)
     assert warnings(caplog) == []
 
     for version, plugins, unverified in [
         ("4.8.0", {"netbox_branching": "1.2.3"}, "4.8.0/1.2.3"),
         ("4.7.5", {"netbox_branching": "1.3.0"}, "4.7.5/1.3.0"),
+        ("4.7.5", {"netbox_branching": "1.2.4"}, "4.7.5/1.2.4"),
         ("4.7.5", {}, "4.7.5/none"),
     ]:
         caplog.clear()

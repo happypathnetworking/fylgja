@@ -22,7 +22,7 @@ ROOT = READER.parents[1]
 SUPPORTED_HEADING = "## Supported NetBox versions"
 UPGRADE_HEADING = "## Upgrading NetBox"
 FACTS_HEADING = "## NetBox 4.7.5 with netbox-branching 1.2.3"
-"""The section of `design/verified-facts.md` the upgrade table's facts are read from: the pair `SUPPORTED` names."""
+"""The section of `design/verified-facts.md` the upgrade table's facts are read from: `SUPPORTED`'s first pair."""
 COMMAND_HEADING = "## The command"
 PROG = "fylgja-netbox"
 MEMBERS = ("device", "interface", "link", "probe")

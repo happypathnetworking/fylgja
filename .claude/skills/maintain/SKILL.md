@@ -131,7 +131,7 @@ What the run is read for:
   **at least two weeks old today**; for a pin held by a commit or a digest, the date is the
   commit's or the image's. A pin behind it is an issue. A release newer than two weeks is
   noted in the pass's issue, with its date, for the next pass. A pin that was chosen younger
-  than two weeks on the maintainer's word, as "Tooling" says of NetBox's, is not a finding.
+  than two weeks on the maintainer's word, as its row of "Tooling" then says, is not a finding.
 - **A new major version of a source of truth, a new minor of Python, or a new major of a
   runtime** is an issue whose note says whether it is maintenance or a phase, and nothing
   else is done to it in this pass.

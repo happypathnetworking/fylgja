@@ -20,9 +20,9 @@ PURGE ?=
 
 # The development NetBox (CONTRIBUTING.md): NetBox's version, netbox-docker's release and the branching plugin's;
 # PURGE=1 above, and no other value, for a netbox-down that removes the volumes.
-NETBOX_VERSION ?= 4.7.5
-NETBOX_DOCKER_VERSION ?= 5.1.1
-NETBOX_BRANCHING_VERSION ?= 1.2.3
+NETBOX_VERSION ?= 4.7.6
+NETBOX_DOCKER_VERSION ?= 5.1.2
+NETBOX_BRANCHING_VERSION ?= 1.2.4
 
 # The development Nautobot (CONTRIBUTING.md): Nautobot's version, Golden Config's and the image's Python; PURGE=1
 # above, and no other value, for a nautobot-down that removes the volumes.

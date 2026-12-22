@@ -10105,9 +10105,12 @@ becomes an entry then.
   through it after. Whether that plan then builds, and whether the finding's sentence, "a mark
   belongs to the core it was given to", should say so, is open.
 - **A row of the changelog that commits below a higher one** ([D-098](#d-098)). The reader's
-  bracket counts the rows at or below its open's id to catch one. Whether NetBox ever commits a
-  row of a lower id after a higher one was not read, nor its retention of the changelog, under
-  which a row pruned as another commits late would cancel in that count.
+  bracket counts the rows at or below its open's id to catch one. That NetBox commits rows of
+  lower ids after a higher one is answered: read on 4.7.6 on 2026-12-22, on `main` and on a
+  branch, each time with rows above the open's id too, and the count refused the read
+  ([verified-facts.md](verified-facts.md), "NetBox 4.7.6 with netbox-branching 1.2.4"). What
+  stays open is its retention of the changelog, which was not read, and under which a row pruned
+  as another commits late would cancel in that count.
 - **A `view` grant with constraints, under the reader** ([D-098](#d-098)). By NetBox's design
   of its permissions, as documented and not as read, a constrained grant shortens a list and
   its `count` alike, so every check of a read would hold on a blueprint of less than NetBox

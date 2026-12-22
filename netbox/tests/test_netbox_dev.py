@@ -851,7 +851,7 @@ def test_only_purge_1_purges(tmp_path: Path, purge: str | None, purges: bool) ->
     assert done.returncode == 0, done.stderr
     [recipe] = [line for line in done.stdout.splitlines() if "netbox_dev.py down" in line]
     assert ("--purge" in recipe.split()) is purges
-    for flag in ("--netbox 4.7.5", "--docker 5.1.1", "--branching 1.2.3", "--override netbox/dev/compose.override.yml"):
+    for flag in ("--netbox 4.7.6", "--docker 5.1.2", "--branching 1.2.4", "--override netbox/dev/compose.override.yml"):
         assert flag in recipe
 
 

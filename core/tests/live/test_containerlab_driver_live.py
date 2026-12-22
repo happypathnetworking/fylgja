@@ -258,16 +258,37 @@ def test_7_two_labs_at_once(lab: Lab) -> None:
     assert leftovers(TWIN_2) == CLEAN
 
 
+BENCHMARKING = ipaddress.IPv4Network("198.18.0.0/15")
+"""The IPv4 range set aside for benchmarking (RFC 2544), whose /24s the eighth test takes its own from. The three
+documentation ranges are each a development source's: this repository's NetBox holds 198.51.100.0/24 and its Nautobot
+203.0.113.0/24, `fylgja-examples`' NetBox 192.0.2.0/24, and each keeps its network when it is stopped."""
+
+
+def free_benchmarking_subnet() -> ipaddress.IPv4Network:
+    """The first /24 of `BENCHMARKING` that no Docker network of the host holds, read as the driver
+    reads the host's networks (`pool.FORMAT`, `pool.networks`). Where every one is held the test
+    fails, naming the networks that hold them."""
+    ids = docker("network", "ls", "-q").stdout.split()
+    networks = pool.networks(docker("network", "inspect", "--format", pool.FORMAT, *ids).stdout) if ids else []
+    for candidate in BENCHMARKING.subnets(new_prefix=24):
+        if not pool.holders(candidate, networks):
+            return candidate
+    named = ", ".join(f"{name} ({subnet})" for name, subnet in pool.holders(BENCHMARKING, networks))
+    pytest.fail(f"every /24 of {BENCHMARKING} is held by a Docker network of the host, so the test has none: {named}")
+
+
 def test_8_a_pool_a_docker_network_holds_is_refused_naming_it_and_the_setting(tmp_path: Path) -> None:
     # D-103, on Docker itself: a network made over the one /24 of a pool of the test's own, and a driver of its own
     # on that pool, which reads every network of the host as the driver's format prints them (verified-facts.md):
     # a line a network, its name as a JSON string, one space, and its IPAM config, a list, or `null` as for `host`.
     # Nothing is deployed, and no time is held to.
     #
-    # It needs 192.0.2.0/24 held by no Docker network of the host, and the name `fylgja-live-pool` free. It leaves
-    # nothing: the network is removed whatever the `admit` did. A run killed between the create and the `finally`
-    # leaves `fylgja-live-pool`, which is removed by hand (`docker network rm fylgja-live-pool`) before the next run.
-    network, held = "fylgja-live-pool", ipaddress.IPv4Network("192.0.2.0/24")
+    # Its /24 is the first of 198.18.0.0/15 that no Docker network of the host holds (`free_benchmarking_subnet`):
+    # the development sources hold the documentation ranges, stopped or not, and the test must not rest on which
+    # have stood on the host. It needs the name `fylgja-live-pool` free. It leaves nothing: the network is removed
+    # whatever the `admit` did. A run killed between the create and the `finally` leaves `fylgja-live-pool`, which
+    # is removed by hand (`docker network rm fylgja-live-pool`) before the next run.
+    network, held = "fylgja-live-pool", free_benchmarking_subnet()
     form = "{{json .Name}} {{json .IPAM.Config}}"
     c = compiler.compile(blueprint.load(ROOT / "testdata/blueprint/three-node.json"), PLATFORMS, PROBES)
     driver = ContainerlabDriver(tmp_path, pool=held)

@@ -26,8 +26,8 @@ NETBOX_BRANCHING_VERSION ?= 1.2.4
 
 # The development Nautobot (CONTRIBUTING.md): Nautobot's version, Golden Config's and the image's Python; PURGE=1
 # above, and no other value, for a nautobot-down that removes the volumes.
-NAUTOBOT_VERSION ?= 3.2.8
-GOLDEN_CONFIG_VERSION ?= 3.0.8
+NAUTOBOT_VERSION ?= 3.2.11
+GOLDEN_CONFIG_VERSION ?= 3.1.0
 NAUTOBOT_PYTHON ?= 3.14
 
 # The core's image, tagged by the commit it is built at: its first 12 characters, and -dirty

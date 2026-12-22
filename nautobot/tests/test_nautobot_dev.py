@@ -525,7 +525,7 @@ def test_only_purge_1_purges(tmp_path: Path, purge: str | None, purges: bool) ->
     assert done.returncode == 0, done.stderr
     [recipe] = [line for line in done.stdout.splitlines() if "nautobot_dev.py down" in line]
     assert ("--purge" in recipe.split()) is purges
-    for flag in ("--nautobot 3.2.8", "--golden-config 3.0.8", "--python 3.14"):
+    for flag in ("--nautobot 3.2.11", "--golden-config 3.1.0", "--python 3.14"):
         assert flag in recipe
 
 

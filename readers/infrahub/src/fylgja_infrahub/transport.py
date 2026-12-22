@@ -65,7 +65,7 @@ from fylgja_infrahub.rows import (
 # Rule ids. Callers and tests match on them (rules.md).
 RULE_UNVERIFIED = "infrahub.version.unverified"
 
-SUPPORTED: tuple[str, ...] = ("1.11.11",)
+SUPPORTED: tuple[str, ...] = ("1.11.11", "1.12.5")
 """The versions of Infrahub the reader was verified on (design/verified-facts.md)."""
 
 PAGE = 100

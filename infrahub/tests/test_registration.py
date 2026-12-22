@@ -17,9 +17,9 @@ LIBRARY = ROOT / "infrahub" / "schema" / "dcim"
 QUERY = ROOT / "infrahub" / "queries" / "device_config.gql"
 TEMPLATE = ROOT / "infrahub" / "templates" / "device_config.j2"
 
-COMMIT = "26336e9026dff1907f2c58e81dd6ae7b5c3f763e"
+COMMIT = "6037e71af43c86300e8073d6a6c274d7ab3638a7"
 SHA256 = {
-    "dcim.yml": "81df2eb8cc0a58c496c3292c6349591695048bf1a036b1ccef5190842bc16c9e",
+    "dcim.yml": "a4cf558334140dbf2303174615161df2cda22e7eb6fed2e289c2cd7e45a2eb37",
     "ipam.yml": "6d31dc0307f9053c334e028b57c2d6fca1fa51741a18cfebfbfd3ac35a9fe588",
     "location.yml": "afef7a770c05a8110295bd8e6d7f12348cf260851b9f3da828edb6ae8c53f926",
     "organization.yml": "082e8536f389d5ad971f2808068234a3dab6c48249230db9ec1aa308124e5fff",

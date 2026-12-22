@@ -26,9 +26,10 @@ commit each finding names after `opsmill/schema-library@`, the one `infrahub/sch
 holds, is the mapping's claim of the library's commit the table was written from, not a fact
 read of the instance. `GET /api/schema` has no time axis, so the schema checked is the branch's
 present one whatever time the read is pinned to, and a pinned query is checked against it too.
-The table's properties are those Infrahub 1.11.11 answered on `main` for the library at that
-commit, where `InterfacePhysical.status`, which has a default, reads optional though its file
-declares it required ([verified-facts.md](../../design/verified-facts.md), "Infrahub 1.11.11").
+The table's properties are those Infrahub 1.11.11 answered on `main` for the library at
+`26336e9`, and 1.12.5 at that commit, where `InterfacePhysical.status`, which has a default, reads
+optional though its file declares it required ([verified-facts.md](../../design/verified-facts.md),
+"Infrahub 1.11.11" and "Infrahub 1.12.5").
 Nothing the table does not name is reported: a branch may hold kinds, fields, choices and users
 of its own.
 
@@ -83,7 +84,7 @@ under no rule id.
 | `reader.platform.duplicate` | problem | The later row (`/platforms/1`) | Two rows hold one pair of manufacturer and platform, compared exactly, letter case and spacing included, so the pair would name two packages, or one package twice. Keep one row for the pair |
 | `at.invalid` | error | The value given (`yesterday`) | `at` or `generated_since` is no RFC 3339 time with `T`, and `Z` or an offset; or it has more than six fractional digits, every one of which past the sixth Infrahub cuts, so a read at it would be pinned at another instant than the one given ([verified-facts.md](../../design/verified-facts.md), "Infrahub 1.11.11"); or `generated_since` is later than `at`, so it would stand for a regeneration the bytes read at `at` cannot carry, the object then the `generated_since` given. Nothing is sent. Give a time Infrahub answered, or one written to the microsecond or coarser, and a `generated_since` no later than `at` |
 | `scope.invalid` | error | The scope given (`site:lab`) | The scope is not `tag:<name>`, its one form, which selects every `DcimDevice` that carries the tag `<name>`, whatever its status. Nothing is sent. Give the scope as `tag:<name>` |
-| `infrahub.version.unverified` | warning | Infrahub's version (`1.12.0`) | The Infrahub read is of a version the reader was not verified on, none of `SUPPORTED` (`1.11.11`). Every result of that connection carries it, and it is logged once, at the connect; the read goes on. Verify the reader on that version, its contract tier against it, before relying on what it reads |
+| `infrahub.version.unverified` | warning | Infrahub's version (`1.12.0`) | The Infrahub read is of a version the reader was not verified on, none of `SUPPORTED` (`1.11.11`, `1.12.5`). Every result of that connection carries it, and it is logged once, at the connect; the read goes on. Verify the reader on that version, its contract tier against it, before relying on what it reads |
 | `schema.kind.missing` | error | The kind, a node (`DcimCable`) or a generic (`DcimConnector`) | The branch's present schema lacks a kind the mapping reads. It is named once: none of its fields, and not its place among a generic's users, is named beside it. Load the library's file that declares it, at the commit named |
 | `schema.field.missing` | error | The kind and the field (`DcimCable.label`) | A kind of the table lacks an attribute or a relationship the mapping reads. Give it the field as the library declares it at the commit named |
 | `schema.field.mismatch` | error | The kind and the field (`DcimPlatform.name`) | A field the mapping reads differs from the table: an attribute's kind, a relationship's peer, kind or cardinality, or a field the mapping requires reading optional (one the table leaves optional may read either). One finding a field, each property that differs given with the table's value first (`kind Text, found Number; optional false, found true`). Make the field as the library declares it at the commit named |

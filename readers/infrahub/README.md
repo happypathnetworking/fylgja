@@ -140,6 +140,7 @@ warning `infrahub.version.unverified`.
 | Infrahub | Passed on |
 |---|---|
 | 1.11.11 | 2026-11-10 |
+| 1.12.5 | 2026-12-22 |
 
 ## Upgrading Infrahub
 

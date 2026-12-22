@@ -6600,6 +6600,460 @@ tag, on a host emptied first (`make infrahub-down PURGE=1`, `make netbox-down PU
 
 ---
 
+## Infrahub 1.12.5
+
+Read on 2026-12-22 on the development Infrahub 1.12.5 on the development host, Compose project
+`fylgja-core-infrahub` on new volumes, registered and seeded by `make infrahub-register` and
+`make infrahub-seed`, the contract tier having run against it: each bullet of "Infrahub 1.11.11"
+the reader's code leans on, read again as closely as the bullet allows. Every request was sent
+with Python's urllib, http.client or httpx 0.28.1, with no SDK, but where a bullet's reading was
+the reader's own (`head`, and the stale rule's findings), which ran through its command line,
+`core/.venv/bin/fylgja-infrahub`, the reader at 34d286e, with the reader's token. Writes went to
+branches `reading-11-<n>` and to objects of the reading's own on `main` (a tag
+`reading-11-2-tag`, a tag `reading-11-12-tag`, the probe `reading-11-probe` of the
+branch-agnostic kind), and every branch and object made was removed after; `third-link` was not
+written, and `main`'s fixture objects only by the last reading, **A pin on `main` between an
+edit and its regeneration**, after every other. The two pin readings on `main` were made again
+the same day on 1.11.11, on new volumes registered and seeded alike, as their bullets say.
+The image's files were read with `docker exec … cat` and `python -c`, changing nothing. The
+scripts are in `local/maintenance/2026-12/infrahub-1.12.5-reading/`, one per bullet or group of
+bullets, with their logs. Each timing is one run unless a range or a count is given. *(2026-12-22)*
+
+- **Its version.** `GET /api/info`, with no token, answered `{"deployment_id": …, "version":
+  "1.12.5"}`. `InfrahubInfo { version deployment_id }` answered the same two values, and its type,
+  `Info`, has no other field, as on 1.11.11.
+- **`/api/info` refuses a wrong token.** With no `X-INFRAHUB-KEY` and with the reader's token it
+  answered HTTP 200 with the version; with `wrong-<8 hex>` HTTP 401 `{"data": null, "errors":
+  [{"message": "Invalid token", "extensions": {"code": 401}}]}`, the body 1.11.11 answered.
+- **GraphQL over plain HTTP.** `POST /graphql/<branch>` with `X-INFRAHUB-KEY` answered 200; a
+  branch not there HTTP 404 `{"errors": ["Branch: reading-11-nothere not found."]}`; a query with
+  no token was answered (in 2.44 s, the reader's token's 0.30 s); a mutation with no token HTTP
+  401, `Authentication is required to perform this operation`, `"code":
+  "AUTHENTICATION_REQUIRED", "http_status": 401`; a wrong token HTTP 401 `Invalid token`. As on
+  1.11.11. The reader's token here is the admin's, so a mutation sent with it was answered `ok`.
+- **`at` is honoured.** On `main`, around `reading-11-2-tag`'s creation and its description's
+  edit, pins read no tag before the creation, `first` between and `second` after. A malformed
+  `at` was HTTP 400 `Invalid time format for not-a-time`; `2020-01-01T00:00:00+00:00` HTTP 422,
+  `Requested time '2020-01-01T00:00:00.000000Z' is before branch 'main' was created at
+  '2026-12-22T16:19:10.693233Z'.`, both times named. Seven, eight and nine fractional digits, none,
+  and the `Z` layout were accepted. As on 1.11.11 for the values; for the stamps a pin on `main`
+  answered, see **A pin on `main` answers the present stamps**.
+- **How a refusal is shaped.** A wrong token: HTTP 401 `{"data": null, "errors": [{"message":
+  "Invalid token", "extensions": {"code": "AUTHENTICATION_REQUIRED", "http_status": 401, "data":
+  {}}}]}`, as on 1.11.11. A second `CoreStandardGroupCreate` of `fylgja-devices` with the writer's
+  token, on a branch of the reading's: HTTP 200, `CoreStandardGroupCreate` null, one error
+  `Violates uniqueness constraint 'name'` with `locations`, `path` `["CoreStandardGroupCreate"]`
+  and `extensions` `{"code": "UNIQUENESS_VIOLATION", "http_status": 422, "data": {"node_kind":
+  "CoreStandardGroup", "fields": ["name"]}}`; the group's count read 1 after it.
+  `/graphql/<a branch not there>` HTTP 404, `errors` a list of one string; `GET
+  /api/schema?branch=<a branch not there>` and `/api/schema/summary?branch=` HTTP 400 with one
+  error object, `"extensions": {"code": 400}`. `http_status` sits where 1.11.11 had it; the
+  uniqueness error's `code` and `data` are named (**Error shapes (1.12's error catalogue)**).
+- **A query refused under HTTP 200 carries its status in each error.** A field `DcimDevice` lacks,
+  on `/graphql/main`: HTTP 200 `{"data": null, "errors": [{"message": "Cannot query field
+  'fylgja_no_such_field' on type 'DcimDevice'.", "locations": [{"line": 1, "column": 40}],
+  "extensions": {"code": "UNDEFINED_ERROR", "http_status": 500, "data": {}}}]}`, and the same
+  pinned at `seed.json`'s first stage. Two such fields: two errors of that shape in the order of
+  the selection. The headers were `date`, `server`, `content-length`, `content-type`,
+  `x-process-time` and `x-request-id`, none a status (urllib's requests, which send `Connection:
+  close`, were also answered `connection`; curl's were not). As on 1.11.11.
+- **A list answers `count` beside `edges`.** Six tags of the reading's, two at a time: `count 6`
+  at offsets 0, 2, 4 and 6, the last with no edge; a three-name filter with `limit: 1`: `count 3`
+  and one edge. As on 1.11.11.
+- **A nested list is answered whole, with no limit.** On a branch, `fc-dense` made and given 120
+  `InterfacePhysical` by six requests of 20 creates, 1.7 to 2.8 s a request, 12.7 s in all:
+  the nested `interfaces`, with no `limit`, answered `count` 120 beside 120 edges of 120 distinct
+  ids; the root `InterfacePhysical(device__ids:)` with no `limit` `count` 120 and 120 edges, with
+  `limit: 100` 100 and then 20, each beside `count` 120, their ids the nested list's. As on 1.11.11.
+  A nested `interfaces(limit: 5)` answered 5 edges beside `count` 120.
+- **An `at` past the microsecond is cut to it.** On a branch, `n1`'s `description` changed from
+  `FYLGJA-CONTRACT-before` to `FYLGJA-CONTRACT-after` (answered 0.15 s after its send); unpinned,
+  its `description.updated_at` and its edge's `node_metadata.updated_at` read `T`,
+  `16:45:51.099673`. A microsecond before `T`: the earlier description, both stamps the earlier
+  write's, `16:45:48.934679`. At `T`, at `T` with a seventh digit `1`, `5` or `9`, and with the
+  nine digits `…673500` and `…673999`: the new description, all alike, so every digit past the
+  sixth was cut, as on 1.11.11. **Otherwise:** the stamps those pins answered were not the
+  earlier write's but `main`'s, from before the branch, `16:25:09.713054` and
+  `16:26:26.871824`. At the next microsecond: the new description and both stamps `T`. Every read
+  HTTP 200.
+- **The times' layouts.** Of the whole stamps read of a branch (69 times), its 2 events and
+  `main`'s 165 events of the hour before, each of the 236 times was `+00:00` with six fractional
+  digits; `Branch`'s `branched_from` and `created_at` the `Z` layout with six. Sent back unchanged
+  as `at` (on the branch's endpoint from its creation, on `main`'s before it), the 184 distinct
+  times after `main`'s last schema change were each answered; of the 18 before it, during the
+  seed's schema loads (16:22:18 to 16:24:27), 8 were sent and each answered HTTP 200, in 11.96 to
+  14.71 s. Nine, seven and no fractional digits were answered. **Otherwise, once:** in a first run,
+  `16:22:44.278893+00:00` on `main` was answered HTTP 500, the body the text `Internal Server
+  Error`, in 11.76 s, the server logging `ValueError: Schema 'CoreProfile' on branch main has
+  incorrect hash`; sent again it was answered 200 in 14.71 s.
+- **The schema over REST.** `GET /api/schema?branch=main` answered the hash under `main` beside
+  `nodes`, `generics`, `namespaces`, `profiles` and `templates`; its OpenAPI document gives it
+  `branch` and `namespaces` alone (`/api/schema/load` takes `branch` and `at`); an `at` sent to it
+  left the body byte for byte the same; an unknown branch HTTP 400; `/api/schema/summary` answers
+  `main`, `nodes` and `generics`, hashes alone. As on 1.11.11. Loads went to branches, not `main`:
+  one kind in 22.4, 13.4, 13.1 and 13.2 s, an extension of `DcimDevice` in 49.2, 40.1, 41.5 and
+  28.8 s, each answering `diff`, `hash`, `previous_hash`, `schema_updated` and `warnings`.
+  `GET /api/schema` read as each of two kind loads returned listed the kind at once; the summary
+  read as each of four loads returned answered the earlier hashes twice (a kind load, the kind not
+  listed, and an extension's, `DcimDevice` at `main`'s hash) and the new ones 5 s later.
+- **The schema's entries.** `GET /api/schema?branch=main` answered 894,423 bytes (856,677 on
+  1.11.11), `nodes` 72 entries and `generics` 52, `kind` its `namespace` and `name` joined in
+  every entry. `DcimDevice.name` held 24 keys, `name`, `kind`, `optional`, `choices` (null) and
+  `default_value` among them; `DcimDevice.platform` 24, `name`, `peer`, `kind`, `cardinality` and
+  `optional` among them; `DcimDevice.status`'s first choice `name`, `label`, `description` and
+  `color`. `DcimInterface`'s `used_by` `InterfacePhysical`, `InterfaceVirtual`; `DcimConnector`'s
+  `DcimCable`; `DcimGenericDevice`'s `DcimDevice`; `DcimEndpoint`'s `InterfacePhysical`. The three
+  Dropdowns read `optional: true`: `DcimDevice.status` and `InterfacePhysical.status`, each
+  `default_value` `active`, the latter's choices holding `disabled`, and `InterfacePhysical.role`,
+  no default, its choices holding `management`. As on 1.11.11 but in the node count: 72 with
+  `FylgjaProbe`, so 71 without it, where 1.11.11 answered 70 before the probe kind's load. Which
+  node is the more was not read.
+- **The table's kinds on `main`.** HTTP 200, 894,423 bytes in 0.82 s (0.54 s in another read),
+  `main` `20a5c49f…`; the same six top-level keys, 72 nodes and 52 generics. Every kind, its
+  `inherit_from`, and every field's kind, peer, cardinality, `optional`, `default_value`,
+  `inherited` and choices read as the 1.11.11 bullet lists them, none of the six nodes answering a
+  `used_by` and none of the generics an `inherit_from`. `InterfaceLayer3`, in the table since,
+  read `used_by` `InterfacePhysical` and `InterfaceVirtual`, its `ip_addresses` to
+  `IpamIPAddress`, `Attribute`, `many`, `optional: true`, not inherited.
+- **Of the table's eight attributes**, `InterfacePhysical.status`, the one with a
+  `default_value`, read `optional: true`; the four `name`s and `address` `optional: false`; `role`
+  and `label` `optional: true`. As on 1.11.11.
+- **The generics' own fields.** `DcimInterface`: `name` Text, `optional: false`, no
+  `default_value`, `unique: false`, not inherited; `device` to `DcimGenericDevice`, `Parent`, `one`,
+  `optional: false`, not inherited. `DcimGenericDevice`: `name` Text, `optional: false`, no
+  `default_value`, `unique: true`, not inherited. As on 1.11.11.
+- **A kind's hash is not its file's.** One kind's file loaded on two branches gave two hashes,
+  twice (`5f0f81cd…` and `1dfc3508…`; `6562ffad…` and `2070d588…`), each kind a different `id`;
+  one extension of `DcimDevice` on two branches gave `993a7398…` and `0c0f434b…`, neither
+  `main`'s `70aab8ed…`. The image's `HashableModel.get_hash` (`infrahub/core/models.py`) hashes
+  every model field but those `_exclude_from_hash` names, and `basenode_schema.py` excludes
+  `attributes` and `relationships` there; read in the files, not by a run. As on 1.11.11.
+- **Nothing answers where a schema came from.** The 27 kinds of the library's files in `GET
+  /api/schema` hold no `commit`, `COMMIT`, `opsmill`, `github`, `schema-library`, `http` or `.yml`;
+  the six `/` in them are descriptions' text (`50/125 µm`, `extensions/vlan`). As on 1.11.11.
+- **A pinned query is checked against the branch's present schema.** On a branch, T0 before an
+  extension added `reading_11_note` to `DcimDevice`, T1 after it and a value written, T2 after its
+  removal (`state: absent`). Before the extension the query selecting it was refused unpinned and
+  at T0 (`Cannot query field 'reading_11_note' on type 'DcimDevice'.`, HTTP 200, `http_status`
+  500); after it, answered at T0, `null`, in 15.7 s, and at T1 the value; after the removal,
+  refused unpinned (in 8.6 s) and at T0, T1 and T2 (17.4, 14.8 and 0.0 s), while a query not
+  selecting it answered at T1 in 14.9 s. A kind loaded after T1 counted 0 at T0 and at T1, no
+  error, in 22.6 s and 15.4 s. `/api/schema` sent `at` T0 listed that kind and the attribute, its
+  hash the unpinned one. As on 1.11.11. The image's `graphql/app.py` now loads the branch's schema
+  as of a pin from the database where the branch's schema changed after it, for the query's
+  analysis; the field check is still the present schema's, and such pins take 12 to 23 s.
+- **An artifact through its device.** On `main`, each device's one `CoreArtifact`, its `name`,
+  `status`, `checksum`, `storage_id` and `content_type` each with an `updated_at`, `definition`
+  `device-config` for both names; `status`, `checksum` and `storage_id` one stamp
+  (`16:26:23.348913` on `n1`), `name` and `content_type` the artifact's creation; the edge's
+  `node_metadata` `created_by` the admin, `updated_by` `agent`; `definition { node { transformation
+  { node { query { node { id } } } } } }` the query's id. As on 1.11.11.
+- **A generation is answered before anything is rendered.** On a branch, `reading-11-n9` made
+  with the tag, the platform and the location and joined to `fylgja-devices`: `POST
+  /api/artifact/generate/<the definition's id>?branch=` with `{"nodes": []}` answered HTTP 200, the
+  body `null`, in 0.17 s. The read at 0.35 s held no artifact of `reading-11-n9`; at 8.76 s one,
+  `Pending`, no checksum, no `storage_id`, stamped 6.9 s after the send; at 11.01 s `Ready`, with
+  a checksum and a `storage_id` stamped 10.50 s after the send (derivations). Its edge's
+  `node_metadata.updated_at` moved again 1.70 s after, by `agent`. As on 1.11.11, in under half
+  the time.
+- **A generation rewrites in place, `Ready` throughout.** `n1`'s description edited on a branch,
+  then a generation asked (answered 0.20 s, `null`): in reads 0.25 s apart, `n1`'s `checksum`,
+  `storage_id` and the edge's `node_metadata.updated_at` moved to one instant 14.36 s after the
+  send, its `status.updated_at` did not move and `status` read `Ready` at every read; `n2`'s and
+  `n3`'s did not move. `n1`'s new bytes differed in one line, `# platform Nokia SR Linux;
+  FYLGJA-MARKER-read` for `…; FYLGJA-MARKER-fixture`. The edge's `updated_by` then read the admin,
+  who asked. One rewrite was read, not three.
+- **The stored bytes, with a token and without.** `GET /api/storage/object/<storage_id>` answered
+  200 and the same bytes to the reader's token and to none, with no `Content-Type` header, and
+  200 with a `branch` parameter too; the MD5 of each was its checksum, three of three, and `n1`'s
+  again after its rewrite. As on 1.11.11.
+- **The stored bytes are the checksum's, and the template renders the fixture.** On `main`, `n2`'s
+  1,327 bytes were `testdata/blueprint/three-node.json`'s `n2` configuration byte for byte; `n1`'s
+  and `n3`'s 1,265 bytes the fixture's less its one `description` line of `ethernet-1/2`, `main`
+  lacking that cable. As on 1.11.11.
+- **An artifact at a past time.** Pinned before the rewrite, `n1`'s earlier checksum, storage id
+  and stamps; after it, the new. Pinned at exactly the new `checksum.updated_at`: the new
+  `checksum` and `storage_id` values with the earlier stamps on both and on the edge; a
+  microsecond before, the earlier values; a microsecond after, the new values and stamps, `Ready`.
+  The earlier storage id's object was still served, its MD5 the earlier checksum. As on 1.11.11.
+- **Nothing was generated unasked.** After `n1`'s description edit, with no generation asked, no
+  artifact's checksum, storage id, status or stamp moved at reads 10 s apart to 132.6 s after the
+  write's answer. As on 1.11.11.
+- **What a stale rule can be built on**, from the bullets of this section:
+  - *A stamp shows*, on the device's edge: its own attribute edit, a port made or deleted, a tag
+    added, a relationship `main` made removed; on a port's edge: its attribute edit, an address made
+    on it or deleted from it, a cable made or deleted at it, a cable re-ended away from it; on the
+    remaining port's `connector`: that re-ending; on the `platform` edge: the platform's edit and a
+    device made on it; on `checksum.updated_at`: a rewrite. As on 1.11.11. New here: on each
+    device's `tags` edge, the tag's own stamp moved with the tag removed from or added to another
+    device, and with a device made with it (the reader reads no `tags` edge).
+  - *Only an event shows*: a relationship removed on the branch that added it, the stamp going
+    back, and a cable's ends taken off it; a write outside the read. Removals from the query groups
+    at a generation were not read here.
+  - *Neither a stamp of the device's or ports' nor an event naming them shows* an address's
+    `address` edited: its own `node_metadata` and attribute stamp move, `updated_by`
+    `__system__`, and its event names the address alone. An address made shows by its port's stamp
+    alone, with no event. As on 1.11.11.
+  - *Infrahub's own writes*: `agent` makes the query groups and their joins, and restamps the
+    nodes it joins; the artifacts' writes name the admin, who asked. As on 1.11.11.
+  - *The latest write* is no field of what was read, and was the later of the newest stamp and the
+    newest event, as on 1.11.11 (**No latest write in what was read of a branch**, **The newest
+    stamp, the newest event, and the pin after both**).
+  - *The pin*: a microsecond after a write's stamp, the write; a microsecond after the later of
+    stamp and event, what the unpinned read answered, as on 1.11.11. At exactly a stamp, the
+    write's values with earlier stamps, on 1.12.5 `main`'s where the branch's earlier write was on
+    an object `main` made (**Pinned at a write's stamp**). On `main` itself a pin answers the
+    present stamps (**A pin on `main` answers the present stamps**).
+- **The branch's events.** `InfrahubEvent(branches: [<branch>], since: <branched_from>, order:
+  DESC, limit:, offset:)` answered `count` and `edges`; `limit: 50` was answered, 51 and 100 refused
+  `The parameter 'limit' can't be above 50` (HTTP 200, `http_status` 422), and no `limit` answered
+  10 (on `main`, 165 events, and on `third-link`, 78). `/graphql/main` and `/graphql/<branch>`
+  answered the same 29 events. The common fields are 1.11.11's; a `NodeMutatedEvent` answers
+  `attributes` and `relationships` as listed there and now `payload` beside; an `ArtifactEvent` and
+  a `GroupEvent` their 1.11.11 fields. A `limit: null` sent as a variable was refused, `'>' not
+  supported between instances of 'NoneType' and 'int'`, `http_status` 500, a reading 1.11.11 did not
+  make.
+- **An uncabled port's `connector { node_metadata }` reads null.** On `n1`'s five ports: the cabled
+  port's, and `node_metadata: null`, `node: null` for the four others, HTTP 200, no error. As on
+  1.11.11.
+- **An address on a virtual interface, read under `InterfaceLayer3`.** `InterfaceVirtualCreate` of
+  `lo0` on `n1` and `IpamIPAddressCreate` of `192.0.2.20/32` on it each answered `ok`. The reader's
+  stamps document was answered HTTP 200 with no error: `n1`'s `interfaces` `count` 6 and six edges,
+  the two ports `main` gave an address one each, the others none, `lo0` `count` 1, that address's
+  `node_metadata` `updated_at` and `created_at` one instant, `updated_by` `__system__`; `n2` and `n3`
+  five interfaces each. As on 1.11.11.
+- **A port renamed, nothing regenerated.** On a branch, `n1:ethernet-1/1`, the far end of `n2`'s
+  cable, renamed `ethernet-1/9`, then 10 s, then the reader's `read` at `head` (5.8 s): exit 1,
+  `artifact.stale` for `n1` and for `n2`, each naming the port's `infrahub.node.updated`, and no
+  other error; no checksum moved. The rename moved the port's own stamp and its `name.updated_at`
+  as read through `n2`'s cable's ends. The contract module was not run. As on 1.11.11.
+- **A device made on the scope's platform.** On a branch, `DcimDeviceCreate` of `reading-11-n9`
+  with the tag `fylgja`, the platform and the location answered in 0.21 s and logged three events
+  under the admin's `account_id`: `node.created` on it naming the attributes `human_friendly_id`,
+  `display_label`, `status`, `role`, `description`, `name`, `position`, `rack_face` and
+  `serial_number` and the relationships `platform`, `tags` and `location`, its `related_nodes` the
+  platform, the tag and the location; and `node.updated` on the platform and on the location, each
+  naming `devices` and the device in its `related_nodes`. As on 1.11.11. The reader as it stands,
+  its rule changed since that bullet (P3-44), filed `artifact.missing` for `reading-11-n9` alone at
+  `head`, 10 s after.
+- **The platform's node stamp moves with a device made on it.** The platform's
+  `node_metadata.updated_at` moved from `16:26:26.871824` by `agent` to `17:16:54.192274` by the
+  admin, the write's, on each device's `platform` edge and from the root; its `name.updated_at`,
+  `16:24:59.703476`, its `created_at`, did not; the devices' own stamps and the manufacturer edges
+  did not. As on 1.11.11. The tag `fylgja`'s stamp on each device's `tags` edge moved to the same
+  instant, with no event on the tag.
+- **The same cable's ends removed instead.** On a branch, a cable `n1:ethernet-1/2`–`n3:ethernet-1/2`
+  made and a generation asked: `n1`'s and `n3`'s checksums moved, `Ready`, 10.7 s after the ask;
+  10 s on, each port's and its connector's stamp read `agent`. `RelationshipRemove` of both
+  `connected_endpoints` answered `ok` in 0.93 s; 10 s on, neither port's stamp had moved, each
+  `connector` read null, and the cable read `connected_endpoints` `count` 0, its `updated_at`
+  unmoved, the instant of `agent`'s restamp of `n3`'s port (1.11.11: of `n1`'s). The removal's
+  events, under the admin's `account_id`: `node.updated` on the cable, `connected_endpoints`
+  `REMOVED` twice, both ports in its `related_nodes`; `node.updated` on each port, its
+  `primary_node.kind` `DcimEndpoint`, naming `connector`. The reader's `read` was not run on it.
+- **No latest write in what was read of a branch.** `Branch(name:)` answered the eleven fields
+  1.11.11 lists, each the same at the branch's creation and after each of three writes;
+  `InfrahubBranch`'s edge `node_metadata` read the creation as `updated_at` before and after them.
+  `InfrahubInfo` answered `version` and `deployment_id`; the headers were 1.11.11's, `date` in
+  whole seconds. As on 1.11.11.
+- **The newest stamp, the newest event, and the pin after both.** After each of 19 writes, the
+  branch quiet 10 s: the newest event was the later by 0.017 to 2.33 s after each write that
+  touched the read; by 12.26 s and 12.68 s where it did not (a tag made, a query group's
+  description); by 36.8 s where the stamp went back (the tag removed). The stamp was the later
+  after the address create, which made no event, and the same value written again made neither.
+  A read of the whole stamps pinned a microsecond after the later answered what the unpinned read
+  did after each of the 19 (two reads of `n3` by its name were not pinned). Generations were not
+  set so here. As on 1.11.11.
+- **Pinned at a write's stamp.** On a branch, `n1`'s description written twice: pinned at exactly
+  the second write's `description.updated_at`, the new description; a microsecond before, the
+  first write's description and stamps, `17:11:48.397076`; a microsecond after, the new value and
+  stamps. **Otherwise:** at the stamp itself the attribute's and the edge's stamps were `main`'s,
+  `16:25:09.713054` and `16:26:26.871824`, not the first write's. For a tag made on the branch,
+  at its edit's stamp the stamps were its creation's, as 1.11.11 had it. The whole stamps read
+  pinned at T1 answered the unpinned read taken before T1.
+- **`Branch(name:)`** answers HTTP 200 and an empty list for a branch not there, and a list of one
+  for a branch there. As on 1.11.11.
+- **`head` of a branch not yet written.** A branch just made, `branched_from`
+  `17:22:21.666456Z`, answered no event since it. The reader's `head` of it answered
+  `16:45:44.563980+00:00` in 3.35 s (6.97 s in another run), earlier than its `branched_from`, and
+  the same as `head` of `main` (1.11.11: earlier than `main`'s, whose latest write there was
+  later). Pinned at it, the branch's endpoint answered `count` 3, `n1`, `n2` and `n3`, in 14.74 s;
+  the reader's `read` there gave a blueprint of three devices with no finding but the version
+  warning, in 68.38 s, and at `times.after` of `branched_from` likewise in 71.71 s. A read 71.0 s
+  long was read again on another such branch; after a write on it, a read at the new `head` took
+  5.7 to 5.8 s.
+- **The kind loaded on `main`.** Not loaded again: `main` was read as the seed left it. `GET
+  /api/schema?branch=main` listed `FylgjaProbe`, `namespace` `Fylgja`, `name` `Probe`, `branch`
+  `agnostic`, `human_friendly_id` and `order_by` `[name__value]`, `uniqueness_constraints`
+  `[[name__value]]`; its ten attributes each `Text` and `agnostic`, each regex the file gives read
+  at `parameters.regex` and at `regex`, `name` `unique: true`, each `optional: false` but `format`,
+  `default_value` `ping`, `optional: true`; its relationships `member_of_groups`, `profiles` and
+  `subscriber_of_groups`. As on 1.11.11; the load's timing and the hash's move were not read.
+- **A probe of the branch-agnostic kind, at a time.** `FylgjaProbeCreate` of `reading-11-probe`
+  through a branch's endpoint answered `ok` in 0.59 s, the edge's `created_at`, `updated_at` and
+  `a_gateway.updated_at` one instant, T1; `FylgjaProbeUpdate` of `a_gateway` from `192.0.2.1` to
+  `192.0.2.5` `ok` in 0.23 s, T2 2.63 s after T1. Through either endpoint, a second before
+  `created_at`: `count` 0 and no edge; at `times.after(T1)`: the probe, `192.0.2.1`; at T2 itself,
+  at `times.after(T2)` and unpinned: `192.0.2.5`, the same id. As on 1.11.11.
+- **The edge's stamp at a pin.** Through the branch's endpoint, `updated_at` read T1 at
+  `times.after(T1)` and at T2 itself, and T2 at `times.after(T2)` and unpinned; through `main`'s,
+  T2 at every pin from T1 on. As on 1.11.11.
+- **Pinned at the create's own stamp.** At T1 itself the branch's endpoint answered `count` 1 and no
+  edge; `main`'s answered the probe, `192.0.2.1`. As on 1.11.11.
+- **A probe deleted.** `FylgjaProbeDelete` answered `ok` in 1.40 s; then through the branch's
+  endpoint, unpinned, `count` 0, and pinned at `times.after(T2)` the probe, `192.0.2.5`. As on
+  1.11.11.
+- **A read 2 s after the last could go unanswered; the server's files give it a keep-alive of
+  2 s.** The image's `backend/infrahub/serve/gunicorn_config.py` sets `bind`, `timeout = 90`,
+  `workers = 4` and `worker_class = "infrahub.serve.worker.InfrahubUvicorn"`, a subclass of
+  uvicorn's `UvicornWorker`, and no `keepalive`; gunicorn 23.0.0's `keepalive` default is 2, and
+  uvicorn 0.32.1's `UvicornWorker` sets `timeout_keep_alive` to it; read in the files. Through
+  httpx 0.28.1's pooled connections, 60 reads of `main` 2.0 s apart had 1 fail, the 19th,
+  `RemoteProtocolError: Server disconnected without sending a response.`; with `keepalive_expiry`
+  at 1 s, 60 reads 2.0 s apart had none fail. Over one http.client connection kept between reads,
+  2.0 s apart 26 of 60 failed `RemoteDisconnected`, 3.0 s apart 5 of 10, 1.0 s apart none of 30.
+  As on 1.11.11.
+- **Which stamps each write moved.** The stamps of the 1.11.11 bullet, read on a branch. Each write
+  moved what follows, each stamp to a time between its send and its answer but the one that went
+  back:
+  - `n1`'s description edited: the attribute's `updated_at` and `n1`'s, `updated_by` the admin.
+    The same value again: nothing, and no event.
+  - A port's status edited: the attribute and the port's edge, not its device's.
+  - A port created on `n1`: the port's edge and `n1`'s. Deleted: `n1`'s, forward.
+  - An `IpamIPAddress` created on a port (answered in 7.73 s): the address's edge under the port
+    and from the root, and the port's edge, not the device's; the address's and the port's new
+    `updated_by` `__system__`. Its `address` edited: its `address.updated_at`, and its own
+    `node_metadata.updated_at` 0.038 s after (a derivation), `updated_by` still `__system__`; not
+    the port's or the device's. Deleted: the port's, forward, `updated_by` the admin. Read once,
+    on one port.
+  - A cable created between `n1:ethernet-1/2` and `n3:ethernet-1/2`: each end port's edge and its
+    `connector`, the cable's own; not a device's. Deleted: each end port's, forward.
+  - The seeded cable `n2:ethernet-1/2|n3:ethernet-1/1` re-ended to `n2:ethernet-1/2` alone: the
+    cable's, the remaining port's `connector`, and the former port's edge.
+  - A tag made on the branch added to `n1`: `n1`'s; removed, `n1`'s back to its value before the
+    add, the port's deletion.
+  - The tag `fylgja` removed from `n3` and added again, `n3` read by its name: `n3`'s, forward at
+    both. **Otherwise:** the `tags` edge of `n1` and of `n2`, the tag's own stamp, moved forward to
+    the same instant at both, where 1.11.11 had nothing else move.
+  - The platform's name edited: the `platform` edge on each device, no device's own.
+  - The tag made, and an internal query group's description edited: nothing.
+- **What each write's events named**, each under the admin's `account_id`, as 1.11.11 lists them:
+  a description or a port's status, `node.updated` on the node, the port's naming its device in
+  `related_nodes`; a port made or deleted, `node.created` or `node.deleted` and `node.updated` on
+  its device (`interfaces`); an address made, no event in the 10 s after its answer; its `address`
+  edited, `node.updated` on the address alone, `related_nodes` empty (the attributes `address`,
+  `human_friendly_id` and `display_label`); deleted, `node.deleted` on it (`interface` and
+  `ip_namespace` `REMOVED`), `node.updated` on its port and on the namespace; a cable made, deleted
+  or re-ended, an event on the cable, then `node.updated` on each port it took or left; a tag
+  added or removed, `node.updated` on the device; a tag made, `node.created`; the platform's name,
+  `node.updated` on the platform, naming no device; a group's description, `node.updated`,
+  `attributes` empty. Each write's first event's `occurred_at` was within 3 ms of its mutation's
+  answer and 0.017 to 2.33 s after its stamp (derivations).
+- **What a generation adds to the events.** `n1`'s rewrite: `node.updated` on the `CoreArtifact`
+  (`storage_id` and `checksum` `UPDATED`) and `infrahub.artifact.updated`, both under the admin,
+  1.38 s after the checksum's stamp; no group event, `n1` being in its group already. A new
+  artifact (`reading-11-n9`'s): under the admin, `node.created` on the artifact, `node.updated` on
+  the device and on the definition (`artifacts` `ADDED`), `node.updated` on the artifact
+  (`storage_id`, `checksum` `ADDED`, `status` `UPDATED`) and `infrahub.artifact.created`; then
+  under `agent`, `node.created` of a new `CoreGraphQLQueryGroup`, `node.updated` on the query
+  (`query_groups`), on the manufacturer, the platform and the device (`member_of_groups` `ADDED`),
+  `group.member_added`, and `node.updated` on the artifact, its `primary_node.kind` `CoreNode`
+  (`subscriber_of_groups` `ADDED`). As on 1.11.11; removals from a group were not read.
+- **Infrahub's own account.** After `reading-11-n9`'s generation, `agent` made an internal query
+  group of three members, `created_by` and `updated_by` `agent` as the three seeded ones read, and
+  the device's edge moved 1.70 s after its checksum's stamp, `updated_by` `agent`, `created_by` the
+  admin unmoved. After the cable's generation the two ports' and the cable's stamps moved 2.4 s
+  after the checksums', `updated_by` `agent`. The seeded devices' edges on `main` read `updated_by`
+  `agent` from the seed's generation. As on 1.11.11; the third generation's removals were not read.
+- **Nothing but its name tells the account.** `admin` and `agent` read alike: `account_type`
+  `User`, `status` `active`, `is_externally_managed` false, `description` null, each a member of
+  `Super Administrators` alone, both created and last updated by `__system__` (its
+  `display_label` `[Infrahub System]`); they differ in `name`, `label` and id. `__system__` was
+  named for the admin's address create and edit. As on 1.11.11.
+- **A pin on `main` answers the present stamps.** On `main`, `reading-11-12-tag` made with the
+  description `first`, then edited to `second`: pinned between the two, and a microsecond before
+  the edit's stamp, the read answered `first` with the edit's `description.updated_at` and edge
+  `updated_at`, the stamps of a write after the pin; at the stamp, after it and unpinned, `second`
+  with the same stamps. The same writes on a branch answered at each pin the stamps as they stood.
+  The probe's edge through `main`'s endpoint (above) reads alike. On 1.11.11, read again the
+  same day by the same script: the same at every pin, on `main` and on the branch.
+- **A pin on `main` between an edit and its regeneration.** On `main`, `n1`'s `description` edited
+  from `FYLGJA-MARKER-fixture` to `FYLGJA-MARKER-reading-13` (the template renders it in its
+  `# platform` line), its stamp T_e `17:44:04.611733`, its event logged at `17:44:04.691196`; T_p
+  `17:44:11.686320`. At T_p, read then: the new description, its stamps T_e; the artifact `Ready`,
+  `checksum` `f68a0b8b…`, `checksum.updated_at` `16:26:23.348913`, `storage_id` `18f3a02b-18e2…`.
+  The reader's `read --branch main --scope tag:fylgja --at T_p` (the seed's reader document)
+  exited 1 in 8.9 s, `artifact.stale` for `n1`, naming the edit's event, and wrote no blueprint.
+  Then the configurations regenerated as the seed does: `n1` `Ready`, `checksum` `3bb58da4…`,
+  stamped T_g `17:44:40.076541`, 18.6 s after the ask, its bytes the new line. At the same T_p, read
+  after: the description and its stamps as before; the artifact `Ready`, `checksum` `f68a0b8b…` and
+  `storage_id` `18f3a02b-18e2…` as they stood, but `checksum.updated_at` and the artifact edge's
+  `updated_at` T_g, later than T_e and than T_p itself; the bytes at that `storage_id` the pre-edit
+  configuration, MD5 `f68a0b8b…`. The same reader command then exited 0 in 3.7 s with a blueprint of
+  three devices and no finding but the version warning, `n1`'s configuration the bytes from before
+  the edit. So on 1.12.5 a read of `main` pinned between an edit and its regeneration, made after
+  the regeneration, takes the pre-edit configuration as fresh. One run. On 1.11.11, read again the
+  same day by the same script: the same, `checksum.updated_at` at T_p `17:55:08.119637` before the
+  regeneration and T_g `17:58:58.623914` after it, the checksum and the storage id as they stood;
+  the reader refused `n1` `artifact.stale` before (in 24.4 s) and wrote a blueprint with `n1`'s
+  pre-edit configuration after (in 4.7 s). So the reader misreads so on both versions (#29).
+- **A pin before a branch's creation is answered, and slowly.** `at` a minute before a branch other
+  than `main` was made was answered HTTP 200, in 13.6 to 18.2 s (three reads); the image's
+  `BranchQueryTimeValidator` holds a branch's `at` to its origin's creation. Where the branch's
+  schema changed after the pin, as at any time before a branch was made, each query took 12 to
+  23 s, as above. Not read on 1.11.11.
+- **Error shapes (1.12's error catalogue).** Every error read carried `extensions.http_status`
+  where 1.11.11's did, with `code` and `data` beside it. Under HTTP 200: a field not there, the
+  same pinned, and a kind not there (`Cannot query field 'FylgjaNoSuchKind' on type 'Query'.`),
+  each `"code": "UNDEFINED_ERROR"`, `http_status` 500, `"data": {}`; `limit` above 50 the same
+  `code`, `http_status` 422; the uniqueness refusal `"code": "UNIQUENESS_VIOLATION"`, `"data": {"node_kind":
+  …, "fields": […]}`; a wrong token and a mutation with no token, HTTP 401, `"code":
+  "AUTHENTICATION_REQUIRED"`, `"data": {}`; a malformed `at` HTTP 400 and an `at` before `main` HTTP
+  422, each `"code": "UNDEFINED_ERROR"`, its status in `http_status`, `"data": {}`. Outside it:
+  `/api/info`'s 401 `"extensions": {"code": 401}`, `/api/schema`'s 400 `"code": 400`, and the
+  404 of a branch not there `{"errors": ["Branch: … not found."]}`, a list of one string, as on
+  1.11.11. A query that did not parse (`query { DcimDevice { `) was answered HTTP 500, the body the
+  text `Internal Server Error`, not JSON. The mutation with the reader's token was not a refusal
+  here, that token being the admin's.
+- **A field selected twice.** `{ BuiltinTag { count edges { … } } }` and `{ BuiltinTag { count }
+  BuiltinTag { edges { … } } }` were answered alike, one `BuiltinTag` holding `count` 1 and its
+  edge; so were `DcimDevice { count }` beside `DcimDevice { edges { … } }`, `count` 3 and three
+  edges. The same field twice with differing arguments (`BuiltinTag(limit: 1) { count }` beside
+  `BuiltinTag { edges }`) was refused, HTTP 200, `Fields 'BuiltinTag' conflict because they have
+  differing arguments. Use different aliases on the fields to fetch both if this was
+  intentional.`, `http_status` 500; under two aliases each was answered on its own.
+- **Events carry names and are one a peer.** A `NodeMutatedEvent`'s `payload.data.changelog` holds
+  `hfid`, `display_label`, `node_id`, `node_kind`, `attributes` and `relationships`, each peer with
+  `peer_id`, `peer_kind`, `peer_hfid`, `peer_display_label`, `peer_status` and `properties`, and
+  `payload.context` the branch, the `account_id`, `parent_event` and `priority` (null); the typed
+  `primary_node`, `related_nodes` and `relationships { peer }` still answer `id` and `kind` alone.
+  A group made with `n1` as its member and its subscriber logged one `node.updated` on `n1`, naming
+  `member_of_groups` and `subscriber_of_groups`, and one `node.created` on the group naming both,
+  `n1` once in its `related_nodes`. Every other write logged the events **What each write's events
+  named** lists, so the stale rule's reading of them stands.
+- **Which account a generation writes as.** The artifacts' writes and events, made or rewritten,
+  named the admin, who asked; the query group made, its joins, and each restamp of a node it joined
+  named `agent`; no other account was named. As 1.11.11 had it.
+- **No `X-Priority`.** None of the 746 requests sent one, and none was answered 429 or 503; no
+  answer carried a header about priority or shedding (the names were `connection`,
+  `content-length`, `content-type`, `date`, `server`, `vary`, `x-process-time` and
+  `x-request-id`). The image's `api/admission/middleware.py` and `request_priority.py` classify a
+  request with no valid `X-Priority` as medium and answer a shed one 429 with `Retry-After` and
+  `X-Infrahub-Admission: shed`; the server runs with `INFRAHUB_API_BACKPRESSURE_ENABLED=true`. Read
+  in the files and the environment, not by a run; the server was not loaded.
+- **The published Compose file.** `https://infrahub.opsmill.io/1.12.5` publishes ports for the
+  three services 1.11.11's did, `infrahub-server` (8000), `message-queue` (15692) and `database`
+  (2004 and 6362), none bound to an address, and names the same seven services. Beside the
+  version, it adds to the Neo4j service `NEO4J_server_jvm_additional: -XX:-UseBASE64Intrinsics`,
+  adds the settings `INFRAHUB_BROKER_RPC_TIMEOUT` (120), `INFRAHUB_CACHE_EXCLUSIVE_LOCK_WAIT_SECS`
+  (30), `INFRAHUB_CACHE_SHARED_LOCK_TTL_SECS` (60), `INFRAHUB_DB_WRITER_READ_PRIORITIES`,
+  `INFRAHUB_GIT_READ_ONLY_REFS_CHECK_INTERVAL_MINS` (15), `INFRAHUB_INSTANCE_COLOR`,
+  `INFRAHUB_INSTANCE_LABEL` and `INFRAHUB_TRACE_SAMPLE_RATIO` (0.1), and turns
+  `INFRAHUB_SECURITY_SSO_ACCOUNT_NAME_FALLBACK`'s default from true to false. Read in the file.
+- **Not read:** a schema load on `main`; three generations in a row and the removals from query
+  groups; the contract module's own runs; the reader's `read` after a cable's ends removed; why a
+  pin at a stamp answers `main`'s stamps, or why a pin on `main` answers the present ones.
+
 ## Prefect 3.9.2
 
 Read on 2026-11-09 on the development host, with Python 3.14.4 and uv 0.12.23: a venv outside

@@ -4,6 +4,93 @@ What each release changed for a user, newest first, and its known limits ([D-106
 release's section is headed `## <version> - <date>`, `unreleased` standing in the date until the commit that is tagged
 dates it.
 
+## 1.1.1 - unreleased
+
+The Infrahub reader verified on a newer Infrahub. The four distributions are released at 1.1.1
+together, and each reader requires the core at 1.1.1 or a later version below 2.
+
+- **The Infrahub reader is verified on Infrahub 1.12.5.** Its contract tier passed on 1.12.5, and
+  each fact of Infrahub its code leans on was read again there and none changed the code, so
+  `SUPPORTED` names both and a read of 1.12.5 no longer carries `infrahub.version.unverified`. A
+  blueprint's `mapping.version` now names the schema library's commit `6037e71`, which the library
+  tests against 1.12.5, where it named `26336e9`: the library's DCIM gained a `devices`
+  relationship on `DcimDeviceType` between them, which the reader does not read.
+
+### Known limits
+
+What is unread or unmended, and so not promised, in what you can run from the published
+distributions. Each line that ends ([more]) is one question of
+[Open questions](design/decisions.md#open-questions) there, where its readings are.
+
+- A drain of a cluster host is unread at the packages' requests of 0.5 CPU and 1.5 to 2 GiB. The
+  spread of five twins over three hosts was read at them. ([more][oq])
+- The connections the core opens to the nodes are unbounded and were read only for three twins of
+  three nodes. What larger twins, or five twins at once on the cluster, open is unread. ([more][oq])
+- A twin's `Ready` condition does not carry verify's status. A step or a restore whose wait expired
+  ends `ok` with `Ready` true, and only its verdict says that verify did not hold. ([more][oq])
+- A core that holds the Lease may go on past its deadline when the store is slow: two store calls
+  back to back, each bounded by 10 s, held one on the cluster until 21.08 s after its last renewal,
+  6.08 s past its 15 s deadline, where a waiting core takes the Lease from about 15.5 s.
+  ([more][oq])
+- A core that releases the Lease and meets a conflict gives up after a warning, and the next holder
+  takes the Lease once its duration has passed. ([more][oq])
+- A cEOS node with no data link refuses `ip routing`, so the push of a configuration that carries it
+  is refused. ([more][oq])
+- A read of Infrahub cost more as one development instance's history grew: the reader's contract run
+  took 396 s, then 1,783 s. The cause is not established, so what a read costs on an old instance is
+  unknown. ([more][oq])
+- The reader's stale rule, which refuses a configuration older than its intent, has cases unread: an
+  artifact that reads `Error`, a device's platform changed, an address moved to another port, a
+  rebase of a branch. Nor was it read which role of Infrahub's grants a reader needs. ([more][oq])
+- A read of `main` at a past time can take a configuration older than its intent for fresh: where
+  the time read falls between an edit and the regeneration after it, and the read is made after
+  that regeneration, Infrahub answers the artifact's checksum as it stood with the regeneration's
+  stamp, and the stale rule judges by the stamp. It can also refuse a configuration that was fresh
+  at that time, for an edit made after it. A branch but `main` is read as it stood
+  ([#29](https://github.com/happypathnetworking/fylgja/issues/29)).
+- NetBox may commit a row of its changelog below one already committed: not read. The NetBox
+  reader's bracket counts rows to catch one, and a changelog that prunes rows could hide it.
+  ([more][oq])
+- A `view` grant of NetBox that carries constraints may shorten a list and its count alike, so a
+  read could pass on less than NetBox holds, and nothing in the read can tell. Give the reader's
+  account a grant with none. ([more][oq])
+- The Nautobot reader was read against one Nautobot web instance and one writer at a time. Several
+  web instances, each with its own clone of a template repository, two writers at once, a changelog
+  that prunes rows, a template repository behind credentials, and the stored members of a
+  dynamic-set or a static group, which the reader warns of as unchecked, are unread. ([more][oq])
+- No rule of verify reads an address. A step that gives a port an address is shown pushed, not shown
+  in force. ([more][oq])
+- A mark made through one core and planned through another is unread: the source reads a mark's
+  blueprint from the core it runs through, by its id, so that core must have been given the same
+  intent. ([more][oq])
+- On the clabernetes driver, a node the dry run answers `recabled` may be replaced, though the spec
+  does not allow a restart, if a step since the node was last made added or removed a node. A node
+  added or removed can move another node's management address, and clabernetes then makes that
+  node's pod anew at the next step that changes its links. By a simulation of how clabernetes draws
+  the addresses, a step that adds a probe's two hosts moves a device's address about 1.3 times in a
+  hundred. ([more][oq])
+- A step runs no flow and measures no loss: each probe of a step's target is reported `not_started`
+  in its verdict, as [the findings format](formats/findings-1.schema.json) says.
+- A core remembers in memory alone that an apply of a twin on the cluster was cancelled, so that its
+  destroy waits for the cluster's API to settle. A core that restarts forgets it, and its next
+  destroy of that twin does not wait, so a namespace the cancelled request goes on to make may be
+  left standing. A create cut by a transport failure, a timeout or a connection lost after the
+  send, is not marked, though the API may likewise still make it. The local driver's mark is lost
+  the same way: it marks a twin whose `containerlab deploy` was cancelled or ran out of its
+  budget, so that the destroy that follows lists the lab's containers again until none has appeared
+  for 5 s, but a core that restarts forgets the mark, and its next destroy of that twin does not.
+- A Ctrl-C while the server starts can be lost the same way a SIGTERM was in 1.0.0, and the server
+  then goes on to serve; a second Ctrl-C stops it. A SIGINT sets nothing the start reads again, as a
+  SIGTERM now does.
+
+The example's, the test suites' and the development tooling's open questions are in
+[Open questions](design/decisions.md#open-questions) and are not promised: the many-twins
+scenario's forty-node twin, the cluster's rehearsal time, the task worker's clone, a registration
+read from GitHub, Prefect's credential in NetBox's changelog, authoring a change of several steps in
+NetBox, three small gaps, `make netbox-up`'s network, a rehearsal's time on an Infrahub kept for
+days, what the first release left unread, and a permission's groups the seed leaves. The
+development database's health check on such an Infrahub is answered: it allows 180 s.
+
 ## 1.1.0 - 2026-11-22
 
 The release of 1.1.0. 1.0.1 was never released, so its fix is in this section. The four

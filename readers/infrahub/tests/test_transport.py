@@ -95,10 +95,12 @@ def variables(request: httpx.Request) -> dict[str, Any]:
 
 def test_connect_reads_the_version(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.DEBUG, logger="fylgja.infrahub")
-    assert SUPPORTED == ("1.11.11",)
+    assert SUPPORTED == ("1.11.11", "1.12.5")
     with opened(Served()) as conn:
         assert (conn.version, conn.unverified) == ("1.11.11", None)
         assert repr(conn) == "Infrahub(version='1.11.11')", "the repr holds neither the address nor the token"
+    with opened(Served(version="1.12.5")) as conn:
+        assert (conn.version, conn.unverified) == ("1.12.5", None)
     assert [r for r in caplog.records if r.name == "fylgja.infrahub" and r.levelno >= logging.WARNING] == []
 
     served = Served(version="1.12.0")
@@ -106,7 +108,7 @@ def test_connect_reads_the_version(caplog: pytest.LogCaptureFixture) -> None:
         finding = conn.unverified
         assert finding is not None
         assert (finding.rule, finding.severity, finding.object) == ("infrahub.version.unverified", "warning", "1.12.0")
-        assert "1.11.11" in finding.message
+        assert "1.11.11, 1.12.5 alone" in finding.message
         assert conn.version == "1.12.0"
     assert [(r.method, r.url.path) for r in served.requests] == [("GET", "/api/info")]
     warned = [r for r in caplog.records if r.name == "fylgja.infrahub" and r.levelno >= logging.WARNING]

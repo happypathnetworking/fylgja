@@ -10834,6 +10834,303 @@ retention; a template repository behind credentials; Golden Config's `branch` pa
 id; a group of more members than a page; how long a refresh of a large group takes. *(2026-11-20)* The render of a
 device whose name is null. *(2026-11-20)*
 
+## Nautobot 3.2.11 with Golden Config 3.1.0
+
+Read on 2026-12-22 on the development Nautobot on the development host, Compose project
+`fylgja-core-nautobot` on new volumes, under Docker 29.8.1 and Docker Compose 5.6.0, with Postgres
+17.11 and Redis 7.4.12, seeded by `make nautobot-seed`, the contract tier having run against it:
+each bullet of "Nautobot 3.2.8 with Golden Config 3.0.8", read again as closely as the bullet
+allows. Every request was sent with httpx 0.28.1; "the reader's command" is
+`core/.venv/bin/fylgja-nautobot` at 244f1f5, with the reader's token. Writes went to objects of the
+reading's own, named `reading-13-*`: a tag, a platform, three devices with their ports, cable and
+addresses, a query, a group, a setting of weight 2000 and a bare template repository; the seed's
+objects were read and rendered, and none was edited but by the custom fields of two scripts, made
+on `dcim.device`, which added to and took from every device's `custom_fields`. Everything made was
+removed after but two empty directories of Golden Config's own under the container's `/tmp`, and a
+second reading of the seed's objects then differed from the one taken first in the order of one
+permission's `object_types` alone; the changelog, 438 rows before the first script, keeps the
+reading's rows. The images' files were read with `docker exec` and, for 3.2.8's, a throwaway
+container of its image. The scripts are in `local/maintenance/2026-12/nautobot-3.2.11-reading/`,
+with their logs. Each timing is one request's, one run, unless a range or a count is given;
+throwaway containers read 3.2.8's files beside the 120-row `PATCH`es, and nothing else of the
+reading's ran beside a timed one; the load average was 0.3 to 2.2. *(2026-12-22)*
+
+**The images**
+
+- **Postgres and Redis, as Docker Hub's API and the images' own configuration answered on
+  2026-12-22.** `postgres:17.11-alpine`, index `sha256:e5d2edd28b1f…`, its images built 2026-11-05,
+  the `riscv64` one 2026-11-11, and the tag pushed 2026-11-11. `redis:7.4.12-alpine`, index
+  `sha256:7f7d30b7fdd0…`, its images built 2026-11-09, the `riscv64` one 2026-11-11, and the tag
+  pushed 2026-11-12. `nautobot/dev/compose.yml` names each digest whole.
+
+**The status, the tokens and the account**
+
+- **`/api/status/`** names `nautobot-version 3.2.11`, `django-version 5.2.20`, `python-version
+  3.14.10`, `celery-workers-running 1`, and `nautobot-apps` and `plugins`, each
+  `{nautobot_golden_config: 3.1.0, nautobot_plugin_nornir: 3.4.0}`. The four responses whose
+  headers were read carried `API-Version: 3.2`. The same members as on 3.2.8. With no token it is
+  403 `Authentication credentials were not provided.`, and with a key never made 403 `Invalid
+  token`, neither of which 3.2.8's bullet names.
+- **A token is the requesting account's, whoever it names.** The superuser's `POST users/tokens/`
+  naming another account answered 201 with no `user` member; the superuser's own list held the
+  token and did not hold the account's. As on 3.2.8.
+- **Only the token's own account can tell its owner and `write_enabled`.** To the superuser the
+  account's token by id was 404 and `?user=` 400, and GraphQL has no `users`. The account's key
+  read `users/tokens/` with 403 until granted `view` under `{"user": "$user"}`, then its one token,
+  with `write_enabled` and `key`. As on 3.2.8.
+- **Nautobot's API shows no membership of a user.** A permission's row has no `users` or `groups`,
+  and a user's no `groups`; permissions are filtered by `?users=` of an id or a name, and `?user=`
+  and `?user_id=` are 400; a `PATCH` of a user's `groups` answered 200 and the group then read
+  `user_count 1`; `users/groups/?user=` is 400. As on 3.2.8.
+- **The least grants are `view` on the same twelve types.** Under them eleven of the twelve lists
+  read the superuser's count (the changelog had grown between the two) and the three renders
+  equalled the superuser's in `intended_config` and `graphql_data`; with no grant each list was
+  403, each render 400 `Device with id '<id>' not found`, and `status/` 200. Taken away one at a
+  time: the type's own lists 403, addresses not listed; without `dcim.device`, `members/` `count 0`
+  and the renders `not found`; without `dcim.interface`, `dcim.platform`, `dcim.manufacturer` or
+  `ipam.ipaddress`, the renders 200 and different; without any other, the same. As on 3.2.8.
+- **The account's token writes nothing.** `POST`, `PATCH` and `DELETE` were each 403, the changelog
+  477 rows before and after. As on 3.2.8.
+- **The account's token under its own grants.** `fylgja-reader`'s, as the seed left it, listed all
+  thirteen lists read, its own one token `write_enabled false`, and rendered the superuser's text
+  and data for the three devices; its `POST` and `PATCH` were 403. As on 3.2.8. The seed was not
+  run a second time.
+
+**Lists, filters and rows**
+
+- **A filter Nautobot does not know is refused.** `nosuch`, `ordering`, `tag` and `tags_id` on
+  devices, and `ordering` on the changelog, each 400 `Unknown filter field`. A list answers
+  `count`, `next`, `previous` and `results`; `limit=1` gave one row and a `next` of `offset=1`,
+  `limit=0` and `limit=5000` the three devices. As on 3.2.8.
+- **`?name=` of a tag or a configuration context is exact, letter case included**: 1, 0 and 0 for
+  each in the three cases; two tags that differ by case alone each answered its own, and `?name=`
+  twice both. As on 3.2.8.
+- **Devices are listed by `?tags=` with a tag's name or its id**, 3 for each of `fylgja`'s;
+  `FYLGJA`, a name and a UUID no tag has, 400 `Select a valid choice.`; a tag no device carries,
+  `count 0`; two tags, the devices that carry both, 1 and 0. As on 3.2.8.
+- **`?id=` answers no row, and no error, for an id no object has**, on platforms, manufacturers and
+  cables: a known id 1, with an unknown one 1, an unknown one alone 0, no UUID 400 `Enter a valid
+  UUID.`; two cables' ids, 2. As on 3.2.8.
+- **`/api/extras/git-repositories/?id=`** answered the same four so. A repository's row carries
+  `name`, `branch`, `current_head` of 40 characters, `remote_url`
+  `http://templates.fylgja.example:8000/templates.git`, `slug`, `secrets_group` and
+  `provided_contents`. As on 3.2.8.
+- **Interfaces are listed by `?device_id=` or `?device=`, and an unknown device is 400.** Two
+  devices, 10, by ids to each and by names to `?device=`; an unknown id 400 to each;
+  `?device_id=n1` 400 `is not a valid UUID`; `?device=N1` 400. As on 3.2.8.
+- **Cables by device.** The three devices' answered 3, three distinct, by id and by name; two
+  devices joined by 60 cables, 60, each once; `?cable=` on cables 400, on interfaces 2. As on
+  3.2.8.
+- **A page of 100 is whole.** Of 120 interfaces, read twice: no `limit`, 50 and a `next`;
+  `limit=100`, 100 and a `next`, in 3.38 and 3.44 s; `offset=100`, 20 and none, 120 distinct ids
+  over the two; `limit=0`, `1000` and `2000`, the 120, in 3.99 to 4.04 s. `MAX_PAGE_SIZE`'s default
+  is 1000 in the source. As on 3.2.8.
+- **A request too long is dropped unanswered.** 1824 bytes of path and query were answered and 1825
+  closed with no response, on `?id=` of interfaces and of cables and `?device_id=` of interfaces;
+  3000 and 4097 too. With `limit=100&offset=0` beside them 40 ids of `?id=` were answered and 45
+  dropped (1640 and 1840 bytes), 35 of `?device_id=` answered and 40 dropped (1685 and 1920), and
+  50, 100 and 200 dropped. The log says `invalid request block size: 4098 (max 4096)...skip`. As on
+  3.2.8.
+- **A configuration context made with `is_active: false`** is listed by `?name=`, `is_active
+  false`, with its `data`; `n1`'s `config_context` was `{}` over REST and GraphQL. As on 3.2.8.
+- **A platform carries its `manufacturer`**, beside `network_driver`, `network_driver_mappings`,
+  `napalm_driver` and `napalm_args`; **an interface `enabled` and `mgmt_only`** as booleans, `type`
+  as `{value, label}`, and the seven other members 3.2.8's bullet names. As on 3.2.8.
+- **An interface's row names its cable and the far port**, `cable` and `cable_peer` each `{id,
+  object_type, url}`, `cable_peer_type` `dcim.interface`; a cable's row carries `termination_a_id`
+  and `termination_b_id`. As on 3.2.8.
+- **A related object is `{id, object_type, url}` at the default depth**: a device's `platform` and
+  `tags`, a platform's `manufacturer`, an interface's `device` and `cable`. A platform has no
+  version. The five `type.value`s read as written. As on 3.2.8.
+- **A device's `name` may be null, or empty**: two of `null` and one of `""`, each taken and read
+  back so. As on 3.2.8.
+- **A cable's `terminations` is one member a connector of a side**, no `display`, or null. A seeded
+  one: `label ""`, `cable_type null`, `{a1, b1}`. To a front port, `b1` `dcim.frontport`. The
+  installed `1x2 Breakout`: `{a1, b1, b2}`, `total_lanes 2`, and after `b2` was made null
+  `connected_lanes` 1 from 2 and the port's `cable` null. A type of one connector a side and four
+  lanes: `{a1, b1}`, `total_lanes 4`. As on 3.2.8.
+- **A device's delete leaves its cables standing, with no ends.** 60 stood, both ids null, both
+  terminations null, `connected_lanes 0`; each was deleted by its id. A cable type was 409
+  while a cable with both its ends used it; a cable left with none was not tried.
+  A `POST` of 50 cables was answered in 48.0 s, of 10 in 9.6 s, an interface's delete in 0.53 s,
+  the two devices' in 21.5 and 19.1 s. As on 3.2.8.
+
+**Settings, groups and the changelog**
+
+- **Golden Config's settings are listed at `/api/plugins/golden-config/golden-config-settings/`**,
+  the other two paths 404, `count 1` to the reader's token: `Default Settings`, `slug default`,
+  `weight` 1000 a number, its repository, query and group each `{id, object_type, url}`, the other
+  two repositories null. As on 3.2.8; its new member is in the leads below.
+- **The installed app holds one setting, `Default Settings`**, of weight 1000, with no
+  `jinja_repository` and no `sot_agg_query`, and with a dynamic group of devices,
+  `GoldenConfigSetting Default Settings scope`, whose filter `{}` had 0 members. Read on 2026-12-23
+  on another start from new volumes, twice, before its seed. As on 3.2.8.
+- **The setting's group, by `extras/dynamic-groups/?id=`**, is the row of its own path:
+  `dynamic-filter`, `{"tags": ["fylgja"]}`, `dcim.device`, `tenant` null; beside an unknown id, 1.
+  As on 3.2.8.
+- **`extras/static-group-associations/?dynamic_group=` lists a dynamic group's stored members**, 3,
+  with a count, paged by 2 as 2 and 1; `?associated_object_id=` of two answered the two, of an
+  unknown one 0, of no UUID 400; no `dynamic_group`, 0; an unknown group's id, 400. It was 403 to
+  an account of the twelve grants alone and 200 to `fylgja-reader`. As on 3.2.8.
+- **The device list asked with a group's filter answered what a save of the filter stored, for
+  every filter read**, the thirteen of 3.2.8's bullet, `members/` too; `has_interfaces=True` and
+  `=1` three each; `tags=fylgja` beside two ids the two, and `name=n3` beside them none. As on
+  3.2.8.
+- **A filter of other values is saved, and stores what no query can be sent for.** `[["n1"]]` and
+  `{"x": "n1"}` as a `name` stored none, `[null]` the three; `cf_x` was 400. As on 3.2.8.
+- **A tag a group's filter names, deleted, leaves the filter and the stored members**, and the
+  device list and a save of the group each refuse it, 400 `Select a valid choice.` As on 3.2.8.
+- **A device tagged after its group's last save is in the device list and not in the stored
+  members**: 4 and 3, `members/` 3, its render 400 `No Golden Config settings found for this
+  device`. After its delete the group stored the three before any save. Read on the reading's own
+  group, not the default one. As on 3.2.8.
+- **A device is rendered only while it is a member of a setting's dynamic group, and the members
+  are stored.** The group saved again with its filter stored that device, added one row, `update
+  extras.dynamicgroup`, and the device rendered. As on 3.2.8.
+- **Of two settings over one device, the heavier's template is rendered**: of weights 2000, 1000
+  and 500, the 2000's for each of three devices; put at 100, or deleted, the 1000's. A group's
+  delete before its setting's was 409. As on 3.2.8.
+- **`/api/extras/object-changes/` lists the newest row first**, a row's `id` a UUID, its `time` to
+  the microsecond, one `request_id` a request, `change_context` `web` for the API and `job` for a
+  job; the order held over the newest 500. `time__gt` of the newest answered 0 and `time__gte` 1.
+  `time` is `auto_now_add` in the source. As on 3.2.8.
+- **The newest row `?limit=1` answers carries `time` with a `Z` suffix**, and `object_data`,
+  `object_data_v2` and `user`; its `next` held `offset=1`. As on 3.2.8.
+- **A row written inside a longer transaction becomes visible at its commit, with the time it was
+  written.** One `PATCH` of 120 interfaces, twice, a poll of the changelog and of the interfaces
+  beside it. The changelog polled first: 37.0 s, the rows' times over 34.5 s, 95 polls; interfaces
+  first: 36.8 s, 33.4 s, 96 polls. Every poll read the open's count or 120 more, and none between;
+  86 polls of each run began after a row's time and read the open's. The first row was 35.17 and
+  33.42 s older than the first poll that saw it. No poll read a row before its edit; one, of the
+  first run, whose interfaces were asked second, read the edit and not its rows. A quick write 4 s
+  into a third such `PATCH` was seen at once, the count one more, and 15 of the 120 rows that came
+  at the commit were older than it. As on 3.2.8, whose bullet has no third write.
+
+**The render**
+
+- **`GET …/generate-intended-config/?device_id=<id>`** answers 200 with the same five members,
+  `diff` null. It took 0.37 to 0.57 s with nothing to fetch and 0.86 to 1.02 s after a push. The
+  view's only permission class is `IsAuthenticated` in the source. As on 3.2.8.
+- **What a render answers when it cannot render**: each of 3.2.8's words, letter for letter: a
+  template that raises, for every device or for one, `Error rendering Jinja template: Subtask:
+  GENERATE CONFIG (failed)\n`; an absent file; an id no device has, no changelog row written;
+  whitespace alone 200. A syntax error in the template is answered as a raise.
+  - **Otherwise:** a render of a template that raises took 0.57 to 1.08 s over six requests, and an
+    absent file 0.59 s, where 3.2.8 took 10.1 to 11.5 s. Why was not read.
+  - A `device_id` that is no UUID is 500, `ValidationError`, and none at all 400 `Parameter
+    device_id is required`. Neither was read on 3.2.8.
+- **A render writes nothing of Golden Config's and starts no job.** `GoldenConfig` rows and job
+  results were 0 at the start and at the end of the script that made these renders, those that
+  failed among them. As on 3.2.8.
+- **A Git repository registered over the API** answered 201 with `current_head ""` and 0 job
+  results. As on 3.2.8.
+- **Every render fetches the repository's branch first, and records a new head in the changelog.**
+  The first render cloned in 0.97 s, moved the head from `""` and added one row, `update
+  extras.gitrepository`, under the rendering account; so did each first render after a push, by the
+  reader's token, the superuser's, the superuser's with writing disabled, and an account with
+  `view` on `dcim.device` alone. With nothing to fetch, no row. A render that fails moves the head
+  and adds the row too. As on 3.2.8.
+- **A render by the reader after a push moves the head and writes one changelog row**, and so does
+  the superuser's after the push back. As on 3.2.8.
+- **The query runs with the rendering account's grants, and a render of what the account cannot see
+  is answered 200 without it**: with `view` on `dcim.device` alone 4 lines, where the superuser's
+  has 16, the platform empty and no interface. As on 3.2.8.
+- **The configuration context reaches the template as the query's `config_context`, the inactive
+  one absent**: `{}` beside inactive contexts, `{"reading_13": "active"}` beside an active one,
+  `{}` again with it deleted. As on 3.2.8.
+- **Two loops of one open that each closed unmoved rendered one text.** Two runs of about a minute,
+  an interface's `enabled` flipped while the reader's own `bracket.mark` and `bracket.close` stood
+  about one render. Waiting 0.2 s between flips: 48 `PATCH`es, 1.09 to 2.11 s, 53 loops, 39 moved,
+  14 unmoved, each of an open of its own. Waiting 3 s: 16 `PATCH`es, 53 loops, 13 moved, 40 unmoved
+  of 16 opens, 15 opens shared by two or more, none rendering two texts. As on 3.2.8.
+- **Several web instances, read in the installed source alone.** `GIT_ROOT` is `/opt/nautobot/git`,
+  no volume, the worker's empty; uWSGI runs 3 processes; the view and `ensure_git_repository` are
+  byte for byte those of 3.2.8's image. As on 3.2.8.
+- **Golden Config's `branch` names a branch of the template repository.** Run this time: 400, `git
+  clone --branch=side --depth=1` having failed, since the seed's server is Git's dumb HTTP, which
+  has no shallow clone; it added no row and the plain render after it was `main`'s. A rendered
+  branch was not read.
+
+**The upgrade's leads**
+
+- **Template restrictions: each refusal read came as a 400 the reader names, but for an underscore
+  attribute under `default`, a 200 that gave the default.** The seed's template rendered as before;
+  it uses none of them.
+  - Refused to a Golden Config template, each 400 `Error rendering Jinja template: Subtask:
+    GENERATE CONFIG (failed)\n`, the words of any raise, the reader's `render.failed`, and no row:
+    `meta` of `db_table`, with a `default` and in an `if` as well, of `fields` and of `ordering`;
+    `hyperlinked_object('_state')` and `hyperlinked_object('password')` of a user; `obj.save()`,
+    `interfaces.update()`, `assign_cluster` and `begin_approval_workflow`.
+  - Answered: `meta` of `verbose_name` and `app_label`; `hyperlinked_object` plain, of `name` and
+    of `username`; `serializable_value('name')`; `interfaces.filter().count()` and `values_list`.
+  - That one 200 is `{{ obj._state | default('nothing') }}`. The source of Golden Config's
+    environment, `get_django_env`, is byte for byte 3.0.8's.
+  - Refused newly, by the two versions' sources and not by a run on 3.2.8: `meta` of `db_table` and
+    of `ordering`, `hyperlinked_object` of a name beginning `_` or of a sensitive field, and
+    `assign_cluster` and `begin_approval_workflow`, now marked as altering data.
+  - A setting's path template that raises is refused in other words, `Error rendering Jinja
+    template: Error rendering Jinja path template`, `render.failed` too.
+- **The changelog: no write omits, adds or delays a row where 3.2.8's bullets name one.** Each
+  write read alone, its rows counted when it answered and again after. A render with nothing to
+  fetch 0, one that fetches 1; an interface's `PATCH`, of the same value too, create and delete 1
+  each; an edit of a tag, a platform, a query, a group, a setting, a repository or a context 1.
+  - In bulk, a row an object, of one `request_id`, their times within the request: 30 made, 30
+    edited, 15 deleted over the API; 14 edited and 14 deleted by the jobs Bulk Edit Objects and
+    Bulk Delete Objects. A bulk `PATCH` refused at its last row kept nothing and added none.
+  - A cable made or deleted 3, its own and its two interfaces'; a device's delete one and one a
+    port, over the API, for two in one request and by the job. A tag's delete added its own row and
+    none of the device that carried it.
+  - Late rows: a custom field with a default, made or deleted on `dcim.device`, adds its row at the
+    answer, then one a device, 6, by a background job after it. The count and the newest row move
+    each time.
+  - No row: a relationship's association made or deleted; a user or a token made; a user group
+    made, joined, left or deleted. `RefreshDynamicGroupCaches` ran `SUCCESS`, stored 4 members for
+    3, turned a device's render from 400 to 200 and added none.
+  - In the source the changelog's code differs from 3.2.8's in how a delete is recorded under
+    deferred logging, and `RelationshipAssociation` is a model without change logging in both.
+- **Persistent caches: no answer older than a write that had answered.** Three rounds with nothing
+  beside and two with six threads reading beside, each asking at once by the reader's token after a
+  custom field was made, renamed and deleted, a relationship made and deleted, and a tag and a
+  platform renamed: the device's row, its list, the tags' and platforms' lists and the render each
+  gave the new state.
+- **Golden Config 3.1.0.** A setting's row has `tags`; tags were set by `PATCH`, one row, `?tags=`
+  found the setting, and the reader's list and render took it. `jinja_path_template`,
+  `backup_path_template` and `intended_path_template` beginning `/`, after a space for the first,
+  are 400 `The path must be relative to the repository root, remove the leading `/`.`;
+  `./reading.j2` renders; `{{ '/' }}reading.j2` is saved and its render is 400 `Jinja template
+  /reading.j2 not found in git repository …`. `nautobot_plugin_nornir` is 3.4.0, as before. A
+  render started no job and wrote the repository's row alone.
+- **A write between the bracket's open and its close**, each made once through a proxy as a chosen
+  request of the reader's command passed, on a tag of three or four devices.
+  - Refused with `read.moved`, exit 1 and no blueprint: an interface edited at the first list, at
+    the first render, and after the last; one edited and set back; the tag edited; the tag taken
+    off a device; the query, the setting and the probes' context edited; five interfaces edited and
+    three deleted in one request each; a cable deleted; a device deleted before the interfaces'
+    list, and before its render; the 120 rows of a transaction open at the open; a group's
+    permission disabled. With the repository named as well: a push before the first render and
+    between two, and the setting and repository deleted. Of the transaction both the count and the
+    newest row had moved, so the count alone was not seen to refuse.
+  - A push after the last render is not refused, and the blueprint was the one before it; the next
+    read fetched it and was refused, the one after not read.
+  - The refresh job is not refused, as `bracket.py` says. With nothing stale the blueprint was the
+    same; after a device was tagged, and before the stored members were listed, it was the next
+    read's.
+  - **Not refused, exit 0 and no finding, and the blueprint held two states**, neither named by
+    `bracket.py`:
+    - two relationship associations made between the first render and the second, under a template
+      that counts a device's associations: the first device's text was of before, the second's of
+      after;
+    - an account taken out of the user group that granted it `view` on `ipam.ipaddress`, between
+      the same two: the first device's text held what the second's lacked. The seed's account is in
+      no group.
+  - Both add no changelog row, so neither moves the bracket. Neither was read on 3.2.8.
+
+**Not read:** a second run of `make nautobot-seed` and any `make` target's timing; several web
+instances; a changelog row pruned while another becomes visible late, and a late row that moves the
+count and not the newest row; a `?branch=` render over a server that serves shallow clones; the
+superuser's and token's making at the first start; 3.2.8 beside this one, so "not read on 3.2.8" is
+not "changed"; the worker stopped.
+
 ## fylgja-core, phase 12: the readers' contract tiers on the trimmed seeds
 
 Read on 2026-11-21 on the development host at the commit `152d0dd`, the tip of the trim (the

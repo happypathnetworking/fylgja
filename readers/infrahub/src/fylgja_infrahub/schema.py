@@ -8,9 +8,9 @@ the library's commit the table was written from, not a fact read of the instance
 `GET /api/schema` has no time axis, so the schema checked is the branch's present one whatever time the read is pinned
 to, and a pinned query is checked against that same present schema.
 
-The table's properties are those Infrahub 1.11.11 answered on `main` for the library at `COMMIT`, where
-`InterfacePhysical.status`, which has a default, reads optional though its file declares it required
-(design/verified-facts.md, "Infrahub 1.11.11").
+The table's properties are those Infrahub 1.11.11 answered on `main` for the library at 26336e9, and 1.12.5 at
+`COMMIT`, where `InterfacePhysical.status`, which has a default, reads optional though its file declares it required
+(design/verified-facts.md, "Infrahub 1.11.11" and "Infrahub 1.12.5").
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ READER = "infrahub-dcim"
 MODEL = "opsmill/schema-library"
 """The envelope's `mapping.model`: the model the table was written from."""
 
-COMMIT = "26336e9026dff1907f2c58e81dd6ae7b5c3f763e"
+COMMIT = "6037e71af43c86300e8073d6a6c274d7ab3638a7"
 """The envelope's `mapping.version`: the library's commit the table was written from, `infrahub/schema/dcim/COMMIT`,
 which the development Infrahub loads. A literal, since the wheel carries no file of the tree; a test holds it to the
 file."""

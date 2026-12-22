@@ -21,7 +21,8 @@ ROOT = READER.parents[1]
 SUPPORTED_HEADING = "## Supported Infrahub versions"
 UPGRADE_HEADING = "## Upgrading Infrahub"
 FACTS_HEADING = "## Infrahub 1.11.11"
-"""The section of `design/verified-facts.md` the upgrade table's facts are read from: the version `SUPPORTED` names."""
+"""The section of `design/verified-facts.md` the upgrade table's facts are read from: the first version `SUPPORTED`
+names, whose bullets the table cites."""
 COMMAND_HEADING = "## The command"
 PROG = "fylgja-infrahub"
 MEMBERS = ("device", "interface", "link", "probe")

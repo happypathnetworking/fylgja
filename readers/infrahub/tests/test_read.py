@@ -33,7 +33,7 @@ UNVERIFIED = Finding(
     rule="infrahub.version.unverified",
     severity="warning",
     object="1.12.0",
-    message="Infrahub is version 1.12.0, and this reader is verified on 1.11.11 alone.",
+    message="Infrahub is version 1.12.0, and this reader is verified on 1.11.11, 1.12.5 alone.",
 )
 
 

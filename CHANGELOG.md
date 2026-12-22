@@ -9,6 +9,13 @@ dates it.
 The Infrahub reader verified on a newer Infrahub. The four distributions are released at 1.1.1
 together, and each reader requires the core at 1.1.1 or a later version below 2.
 
+- **The Infrahub reader is verified on Infrahub 1.12.5.** Its contract tier passed on 1.12.5, and
+  each fact of Infrahub its code leans on was read again there and none changed the code, so
+  `SUPPORTED` names both and a read of 1.12.5 no longer carries `infrahub.version.unverified`. A
+  blueprint's `mapping.version` now names the schema library's commit `6037e71`, which the library
+  tests against 1.12.5, where it named `26336e9`: the library's DCIM gained a `devices`
+  relationship on `DcimDeviceType` between them, which the reader does not read.
+
 ### Known limits
 
 What is unread or unmended, and so not promised, in what you can run from the published
@@ -35,6 +42,12 @@ distributions. Each line that ends ([more]) is one question of
 - The reader's stale rule, which refuses a configuration older than its intent, has cases unread: an
   artifact that reads `Error`, a device's platform changed, an address moved to another port, a
   rebase of a branch. Nor was it read which role of Infrahub's grants a reader needs. ([more][oq])
+- A read of `main` at a past time can take a configuration older than its intent for fresh: where
+  the time read falls between an edit and the regeneration after it, and the read is made after
+  that regeneration, Infrahub answers the artifact's checksum as it stood with the regeneration's
+  stamp, and the stale rule judges by the stamp. It can also refuse a configuration that was fresh
+  at that time, for an edit made after it. A branch but `main` is read as it stood
+  ([#29](https://github.com/happypathnetworking/fylgja/issues/29)).
 - NetBox may commit a row of its changelog below one already committed: not read. The NetBox
   reader's bracket counts rows to catch one, and a changelog that prunes rows could hide it.
   ([more][oq])

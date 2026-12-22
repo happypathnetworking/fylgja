@@ -9738,6 +9738,272 @@ on a host emptied first. *(2026-11-17)*
   2026-11-12, above), asked once more and started the worker. That wait is most of the demonstration's time from new
   volumes. NetBox listened on `127.0.0.1:8800` alone. *(2026-11-17)*
 
+## NetBox 4.7.6 with netbox-branching 1.2.4
+
+Read on 2026-12-22 on the development NetBox on the development host, netbox-docker 5.1.2, Compose
+project `fylgja-core-netbox` on new volumes, seeded by `make netbox-seed`, the contract tier having
+run against it: each bullet of "NetBox 4.7.5 with netbox-branching 1.2.3" the reader's code leans
+on, read again as closely as the bullet allows. Every request was sent with httpx 0.28.1; "the
+reader's command" is `core/.venv/bin/fylgja-netbox` at 244f1f5, with the reader's token. Writes
+went to branches `reading-12-*` and, on `main`, to objects of the reading's own (devices,
+interfaces, cables, addresses, tags, a context, an account and its permissions); the seed's objects
+were edited under a branch's header alone. Everything made was removed after, `seed.differences`
+then answered `[]` and no branch stood; `main`'s changelog, 116 rows and latest id 327 before the
+first script, keeps the reading's rows. Files of the images were read with `docker exec` and, for
+4.7.5's, a throwaway container of its image. Other test suites ran on the host at times; the load
+average was 0.9 to 3.9. The scripts are in `local/maintenance/2026-12/netbox-4.7.6-reading/`, with
+their logs; what was read by hand and by no script is in `logs/by-hand.log`. Each timing is one
+request's, one run, unless a range or a count is given. *(2026-12-22)*
+
+**The status, the tokens and the account**
+
+- **`/api/status/`** names `netbox-version 4.7.6`, `django-version 6.1.3`, `python-version 3.14.4`
+  and `plugins {netbox_branching: 1.2.4}`, beside the same four other members. As on 4.7.5.
+- **`/api/status/` with the token** names `netbox-full-version 4.7.6-Docker-5.1.2` and
+  `rq-workers-running 1`. As on 4.7.5. The worker was not stopped, so its count without one was not
+  read.
+- **Provisioning answers the token once.** 201 in 1.47 s, the same fifteen members, `key` 12,
+  `token` 40, `version 2`, `write_enabled true`, `enabled true`, `expires null`, `allowed_ips []`;
+  presented as `Authorization: Bearer nbt_<key>.<token>` it was taken, and once deleted was 403
+  `Invalid v2 token`. As on 4.7.5.
+- **The refusals.** A wrong password and a user that does not exist, each 403 `Invalid
+  username/password`; a v2 token never made, 403 `Invalid v2 token` on `/api/status/` and
+  `/api/dcim/devices/`. As on 4.7.5.
+- **A list the account may not view is 403**, `You do not have permission to perform this action.`,
+  with no header and under one. Eight of the nine types passed at the grant of `view` on that type
+  and not before, `dcim.device` last, with the render's grants. As on 4.7.5.
+- **A render needs `view` and `render_config` on `dcim.device`, and a token that may write.** 404
+  `No Device matches the given query.` with neither, with `render_config` alone and with `view`
+  alone (which 4.7.5's bullet does not name); 200 with both, as two permissions or as one, with
+  nothing else granted, the superuser's bytes; 403 with `write_enabled false`, whose device list
+  was 200. As on 4.7.5.
+- **A platform's row carries its manufacturer without `view` on `dcim.manufacturer`.** With `view`
+  on `dcim.platform` and none on `dcim.manufacturer`, `dcim/platforms/` answered the `manufacturer`
+  whole, `name` `Nokia`, while `dcim/manufacturers/` was 403. Not read on 4.7.5.
+- **An account that is no superuser.** 400 with no password; 201 with one, the same thirteen
+  members; the superuser's token for it 201 with provisioning's members and `pepper_id`, its
+  `token` `null` when read again and in `?key=`; its own provisioning 201; with no grant each token
+  read `/api/status/` and listed the account's own two tokens. As on 4.7.5.
+
+**Lists, filters and rows**
+
+- **A REST list answers `count`, `next`, `previous` and `results`.** Three devices two a page:
+  `count 3`, two results, a `next` of `limit=2&offset=2`; the seed's fifteen interfaces on one
+  page, no `next`. In GraphQL `device_list` takes `filters` and `pagination`, and the only fields
+  of `Query` whose names hold `count` or `total` are `provider_account` and
+  `provider_account_list`. As on 4.7.5.
+- **A page of 100 is answered whole.** 120 interfaces made by one `POST` under the header in 18.06
+  s; `limit=100` answered `count 120`, 100 results and a `next`, in 1.10 s; `offset=100` 20 results
+  from `p100`, no `next`, in 0.55 s; `limit=0` and `limit=5000` the 120; no `limit` 50;
+  `offset=120` and `500` `count 120` and none; every interface under the header, 135 of 135. As on
+  4.7.5.
+- **A page of 100 under a branch's header.** The bullet above was read under one, by the reader's
+  token. `n2 ethernet-1/1` disabled under the header read `false` there and `true` with none. As on
+  4.7.5.
+- **A parameter NetBox does not know is ignored**: `?nosuch=1` answered 6 devices of 6 and 135
+  interfaces of 135, the `next` carrying it. As on 4.7.5.
+- **`?name=` on tags and on configuration contexts is exact and case-sensitive**: 1, 0 and 0 for
+  each, in the three cases. As on 4.7.5.
+- **`plugins/branching/branches/?name=` answered the branch of that name alone**: with
+  `reading-12-rows` and `reading-12-rowsb` standing, each its own row; a prefix, another case and
+  an absent name `count 0`. As on 4.7.5.
+- **`?tag_id=` on devices is honoured**: 3 of 6, as `?tag=fylgja`; an absent id 400 `Select a valid
+  choice. 999999 is not one of the available choices.` As on 4.7.5.
+- **`?id=` given twice answers the two objects**, on platforms and on cables; beside an absent id
+  the one; the absent id alone `count 0`. As on 4.7.5.
+- **`?device_id=` given twice on interfaces answers both devices' ports**, 10; an absent id 400,
+  and so a branch's device asked with no header. As on 4.7.5.
+- **An id no device has, asked by `?device_id=`, is 400 to the reader's token**, in those words. As
+  on 4.7.5.
+- **The rows of those lists.** Every member list the 4.7.5 bullet gives, of a tag, a device's
+  `tags` and `platform`, a platform (nineteen) and its `manufacturer`, an interface's `device`,
+  `type` and `cable`, and a cable (twenty-two) and its sides, was the same; four ports cabled and
+  eleven `null`; `mgmt_only` on each `mgmt0` alone. As on 4.7.5.
+- **A branch listed by its name** is one row of the same sixteen members, `status` `{value: ready,
+  label: Ready}`. As on 4.7.5.
+- **A cable's representation**, by its id, has the list row's twenty-two members, `label` `""`,
+  each side `{object, object_id, object_type}` with the same `object`. As on 4.7.5.
+- **A device made with no name** reads `name: null` and `display` `Nokia 7220 IXR-D2L (<its id>)`.
+  As on 4.7.5.
+- **A platform made with no manufacturer** reads `manufacturer: null`; its nineteen members are the
+  seed's, none naming a version. As on 4.7.5.
+- **An interface's `type`**, by its id, reads `virtual`, `lag` and `bridge` with the labels
+  `Virtual`, `Link Aggregation Group (LAG)` and `Bridge`. As on 4.7.5.
+- **`dcim/interfaces/?device_id=` answers each type's value**, the same three, under the header. As
+  on 4.7.5.
+- **A cable from an interface to a front port was taken**, `object_type` and `link_peers_type`
+  `dcim.frontport`; two interfaces on one side were taken, the B interface's `link_peers` both; a
+  cable with no B side, both ways, 400 `Must define A and B terminations when creating a new
+  cable.` As on 4.7.5.
+- **Each list the reader sends answered by the reader's token, none refused**, with 4.7.5's counts:
+  1, 3, 1, 15, 2 and 0, no `next`. As on 4.7.5.
+- **The reader's requests took**, five times each on `main` and under a header: `/api/status/` 0.01
+  to 0.03 s, the tag 0.09 to 0.13, the devices 0.46 to 0.83, the platform 0.14 to 0.18, the fifteen
+  interfaces 0.57 to 0.99, the two cables 0.21 to 0.26, a branch by its name 0.09 to 0.42, the
+  context 0.22 to 0.26, the changelog's latest id 0.08 to 0.11. The slowest list read was every
+  interface under the header at `limit=0`, 1.29 s, which the reader does not send; a page of 100,
+  as the reader asks, took 1.10 s, and the slowest render 1.21 s. As on 4.7.5, the cables quicker
+  (1.11 s there).
+
+**A branch**
+
+- **`POST /api/plugins/branching/branches/ {name}`** answers 201 with `status new`, the same
+  sixteen members, `schema_id` eight characters, no `is_stale`; `PATCH` wrote its `description` and
+  its `tags`; `DELETE` of a `ready` branch 204, in 2.17 to 3.35 s. As on 4.7.5. `comments` was not
+  written.
+- **A new branch holds what `main` held, and is `ready` in 4.3 to 6.7 s**, one at 8.2 s, made just
+  after the branch deleted before it was `ready` (below). Five made one after the other were
+  `ready` 6.54, 6.24, 6.14, 5.58 and 4.64 s after their request, and under each header every one of
+  the twenty lists `main` holds rows in (274 to 278 rows) was `main`'s, member for member, the
+  three renders the same bytes and the changelog empty.
+- **`X-NetBox-Branch` asks no grant of its own.** Each list answered the same status under the
+  header as with none at every grant; before `view` on `netbox_branching.branch` the changelog
+  answered `count 0` under the header beside `main`'s 117. As on 4.7.5.
+- **A branch reads `main` as it stood when the branch was made.** A device of the reading's on
+  `main`, its port set `enabled: false` there after the branch: `true` under the header, by its id
+  and in the list, to each token, and rendered `enable`; `false` and `disable` on `main`; the row
+  on `main`'s changelog alone; `status` and `last_sync` unmoved. As on 4.7.5.
+- **A configuration context made on a branch is the branch's alone**: 1 under the header, 0 on
+  `main`; active with no assignment, in each device's `config_context`; inactive, in none, and
+  still listed with its `data`. As on 4.7.5.
+- **A header naming a `schema_id` no branch has is 400**: `text/html; charset=utf-8`, the 25 bytes
+  `Invalid branch identifier`, the form 4.7.5's bullet did not read.
+- **A render under the header of a deleted branch is 400 in `text/html`**, those 25 bytes, in 0.02
+  s; the device list and the changelog the same. As on 4.7.5.
+- **A merged branch's header is refused, and the branch can be deleted.** 400 `text/html;
+  charset=utf-8` `Selected branch is not ready.` to each token, on the changelog and the devices,
+  and on a render, not read before; its `DELETE` 204, one `netbox_branching.branch` `delete` row.
+  As on 4.7.5.
+- **A `DELETE` sent at once after the create was taken, and left the branch's schema behind.**
+  Once: 204, 0.15 s after the create by the changelog's times, the branch then listed by none; the
+  `Provision branch` job errored on a foreign key, the branch gone, and the PostgreSQL schema
+  `branch_<schema_id>` stood until it was dropped by hand. On 4.7.5 two such, sent later, were 500;
+  whether the version or the moment made the difference was not read.
+
+**The renders**
+
+- **`POST /api/dcim/devices/<id>/render-config/` renders the branch the header names.** With no
+  change, `main`'s bytes for each of three; a description moved none; `n2 ethernet-1/1` disabled
+  moved `n2`'s alone and none of `main`'s; four renders of one state gave the same bytes. As on
+  4.7.5.
+- **Three devices render in 1.44 to 2.21 s**, ten times, one in 0.46 to 1.21 s, 1,261, 1,323 and
+  1,261 bytes. `Accept: application/json` answers `{configtemplate, content}`, `configtemplate` of
+  `description`, `display`, `id`, `name` and `url`. As on 4.7.5.
+- **A device with no template is 400** `text/plain; charset=utf-8`, the same 54 bytes; a branch's
+  device with no header 404; a syntax error 500 `TemplateSyntaxError: Expected an expression, got
+  'end of statement block'` with its line; a missing attribute 500 `UndefinedError: …`. As on
+  4.7.5.
+- **A device whose platform has no template is 400**, the same 54 bytes. As on 4.7.5.
+- **A template that fails for one device refuses that device alone**: `n2` 500, 77 bytes, `n1` and
+  `n3` 200 with their earlier bytes; the template's own code set again, all three as before. As on
+  4.7.5.
+- **A template that renders nothing answers 200 with no byte**; `{{ "\n" }}` one byte and `{{ "
+  \n\t" }}` four. As on 4.7.5, in 0.26, 0.43 and 1.21 s.
+- **A render's last byte is the template's.** Code sent with a newline at its end was read back
+  without it and rendered text ending `;`; a newline inside a loop was kept. As on 4.7.5.
+
+**The changelog**
+
+- **A branch has a changelog of its own.** A new branch's held none; edits under the header added
+  rows to it alone, a journal entry to `main`'s alone; a render added none to either;
+  `plugins/branching/changes/` 24 rows beside the changelog's 61. As on 4.7.5.
+- **`?limit=1&ordering=-id` answers the row of the highest id**, and `?limit=1` alone, on `main`
+  (`count 184`, id 620) and a branch (61, id 627), to each token; ids rising and distinct. As on
+  4.7.5.
+- **`?id__gt=<n>&ordering=id` is honoured**: exactly the rows above, 91 of 184 and 30 of 61; above
+  the highest `count 0`. As on 4.7.5.
+- **`?id__lte=<n>` on `core/object-changes/` is honoured, and an unknown parameter is not.** 93 and
+  31 rows, the list's own, `id__lt` one fewer, `limit=1` the same `count`, `id__lte=0` `count 0`,
+  `id__nosuch` the whole. As on 4.7.5.
+- **What each write added**, read at once after each write, again 1.5 s later, and on `main` 8 s
+  after the last. A branch made, changed (`tags` set, `description`) and deleted, a journal entry
+  written, changed and deleted, a tag made on each side and three interfaces made: one row an
+  object on the same side, of the same kind, as on 4.7.5. **Otherwise:** the branch object's
+  `PATCH` of `tags` to `[]` cleared them and added no row, where 4.7.5 added one
+  `netbox_branching.branch` `update`; sent with a `description` it added one, whose
+  `postchange_data` still named the tag; by `remove_tags` one. On a device `tags: []` added its row
+  by every route tried (`PATCH`, `PUT`, in bulk, on a branch and on `main`).
+- **The ids of the two changelogs interleave, and no id was in both**: a branch's ran 513 to 627
+  with 54 of `main`'s between. As on 4.7.5.
+- **A row's members** are the same sixteen. As on 4.7.5. Every `update` row of the writes
+  `04-changelog.py` made, those of **What each write added** and of the next bullet's cable,
+  address and MAC writes, held `prechange_data`; of the branch object's rows by `add_tags` and
+  `remove_tags`, sent by another script, whether they held it was not read.
+- **Side effects (NetBox #23617): no row came late, and the kinds were the same on `main` and on a
+  branch.** A cable made, six rows: `dcim.cable` `create` and `update`, two `dcim.cabletermination`
+  `create`, two `dcim.interface` `update`; deleted, five: two terminations and the cable `delete`,
+  two interfaces `update`; an end moved, five. A device's primary address set, one, `dcim.device`
+  `update`; that address deleted, two, `ipam.ipaddress` `delete` and `dcim.device` `update`. A
+  primary MAC set, one. A device deleted, one for each object that went. A write of the value held
+  already, none. These were not recorded on 4.7.5, so whether their count changed is not known.
+- **No write tried moved what the reader reads without a row.** On a branch, 46 writes were each
+  followed by the reader's lists and renders of the scope: tags by each route, names, a platform,
+  its manufacturer, types, `mgmt_only`, cables, addresses, a template, contexts' data and
+  assignments, local context data, deletes; and five of tags on `main`. Whatever moved had its row.
+- **A sync adds no row to either changelog, and changes what the branch reads.** The job, of the
+  same members, `pending`, `running`, `completed` 1.01 s after the answer, no error, no log entry;
+  the branch `ready`, `syncing`, `ready`, its `last_sync` moved; the reader's tag list `count 0`,
+  400 `text/html` `Selected branch is not ready.`, `count 1`; no row on either side. As on 4.7.5.
+- **The edit of `main` above, synced**: after that sync the port read `false` under the header, to
+  each token. As on 4.7.5.
+- **In three runs no two loops that opened and closed on one id rendered different bytes.** 60 s
+  each: 1 thread, 94 `PATCH`es, 94 rows, 77 loops, 6 closed on their id; 4 threads, 99, 32 rows, 74
+  loops, 51 closed, 19 ids shared; 10 threads, 102, 34 rows, 55 loops, 28 closed, 8 shared. Every
+  one of the 85 rendered the bytes of the state its id's last row records. As on 4.7.5, with more
+  ids shared. Two opposite `PATCH`es sent together, 80 rounds: the state was the last row's each
+  time.
+
+**The probes**
+
+- **The seeded context, listed by its name, is the declaration the seed sent**: `count 1`, the same
+  members, `is_active false`, the one probe `n1-loop`; an absent name `count 0`. As on 4.7.5.
+- **Under a branch's header the context is `main`'s until the branch edits it, and its edit is the
+  branch's alone**: both probes there, one on `main`, one row `extras.configcontext` `update`,
+  `n1`'s `config_context` empty. As on 4.7.5.
+- **A key of an active context renders, and no key of the inactive `fylgja-probes` is defined**:
+  `key=p9-value probes=False probes_version=False` and a newline, to each token. As on 4.7.5.
+
+**The upgrade's leads**
+
+- **The database pool is not on in the development NetBox.** netbox-docker 5.1.2's
+  `configuration.py` sets `OPTIONS {pool: True}` and `CONN_MAX_AGE 0`, but `netbox/dev/plugins.py`
+  gives a `DATABASES` of its own and the last file loaded answers for the whole setting: in force
+  were `CONN_MAX_AGE 300` and `OPTIONS {}`. So the contract tier ran with no pool.
+- **With no pool and with one, no answer showed another branch's state.** From 8 connections at
+  once, 7 reading and 1 writing to two branches, 560 reads interleaved over `main` and the two (a
+  port, a list, tags, the changelog, a render): each 200 and its own side's, in 78.8 s, median 0.56
+  s. The same 560 through a second granian of the reading's own in the container (2 workers, 4
+  threads, `pool: True`, `CONN_MAX_AGE 0`, the same database): each 200 and its own side's, median
+  1.4 s.
+- **With the pool on, PostgreSQL's connections rose from 41 to between 66 and 70** with two workers
+  and three aliases, `main` and two branches; psycopg's pool opens four connections by default and
+  Django keeps one pool an alias a process, so 24 is the derivation. 56 stood a minute after the
+  branches were deleted and 32 once that server ended. `max_connections` is 100; it was not
+  reached.
+- **The server is granian 2.8.8 with 4 workers and 4 blocking threads each**,
+  `GRANIAN_BLOCKING_THREADS` being 5.1.2's addition to `launch-netbox.sh`; 5.1.1's names 4 workers
+  and no thread count. The 4.7.5 section records neither, nor a keep-alive.
+- **An idle connection is kept 30 s.** One left 2, 6, 20 and 28 s was answered again; those left
+  longer were closed by the server 30.0 s after the answer.
+- **The bracket caught each write its docstring claims to**, by the reader's command through a
+  proxy that made one write as a request of the read passed. Refused, `read.moved`, on a branch and
+  on `main`: an interface edited, edited and set back, and edited after the last render; an address
+  made; the scope's tag taken off a device; and 120 interfaces uncommitted at the open and
+  committed during the read, by the latest id and by the count below it both, the first time a late
+  row was provoked. On a branch: the template edited, the cable deleted, a device deleted before
+  the interfaces' list; a sync whole, one begun at the first render, and one begun after the close
+  had read the branch; a delete; a merge. On `main`: a branch merged, and a merge reverted, one
+  `dcim.interface` row each. Not refused, with the same blueprint as before and after: a journal
+  entry, the branch object's description, `main` edited under a read of a branch, another branch
+  deleted.
+
+**Not read:** `rq-workers-running` with the worker stopped; the same requests on 4.7.5 beside
+these; the pool under the instance's own four workers, or with more than two branches, and what
+NetBox answers once PostgreSQL's connections are spent; what an event rule on the branch's tag does
+when `tags: []` clears it with no row; a late row alone, with none above the open's id; a data
+source's sync, a management command or any write outside a request; NetBox's retention of its
+changelog; a `view` grant with constraints. *(2026-12-22)*
+
 ## Nautobot 3.2.8 with Golden Config 3.0.8
 
 Read on the development host on 2026-11-19, before phase 11 was settled, by throwaway scripts over httpx 0.28.1 and by

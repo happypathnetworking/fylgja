@@ -42,9 +42,10 @@ from fylgja_netbox.rows import Branch, Cable, Change, Context, Device, End, List
 # Rule ids. Callers and tests match on them (rules.md).
 RULE_UNVERIFIED = "netbox.version.unverified"
 
-SUPPORTED: tuple[tuple[str, str], ...] = (("4.7.5", "1.2.3"),)
+SUPPORTED: tuple[tuple[str, str], ...] = (("4.7.5", "1.2.3"), ("4.7.6", "1.2.4"))
 """The pairs of NetBox's version and the branching plugin's the reader was verified on, NetBox's first
-(design/verified-facts.md, "NetBox 4.7.5 with netbox-branching 1.2.3")."""
+(design/verified-facts.md, "NetBox 4.7.5 with netbox-branching 1.2.3" and "NetBox 4.7.6 with netbox-branching
+1.2.4")."""
 
 PAGE = 100
 """How many rows one request of a list asks for: NetBox answered a page of 100 whole (design/verified-facts.md)."""

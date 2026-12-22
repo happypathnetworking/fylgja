@@ -6,8 +6,9 @@ dates it.
 
 ## 1.1.1 - unreleased
 
-The Infrahub reader verified on a newer Infrahub. The four distributions are released at 1.1.1
-together, and each reader requires the core at 1.1.1 or a later version below 2.
+The Infrahub and NetBox readers verified on newer versions of their sources. The four distributions
+are released at 1.1.1 together, and each reader requires the core at 1.1.1 or a later version below
+2.
 
 - **The Infrahub reader is verified on Infrahub 1.12.5.** Its contract tier passed on 1.12.5, and
   each fact of Infrahub its code leans on was read again there and none changed the code, so
@@ -15,6 +16,10 @@ together, and each reader requires the core at 1.1.1 or a later version below 2.
   blueprint's `mapping.version` now names the schema library's commit `6037e71`, which the library
   tests against 1.12.5, where it named `26336e9`: the library's DCIM gained a `devices`
   relationship on `DcimDeviceType` between them, which the reader does not read.
+- **The NetBox reader is verified on NetBox 4.7.6 with netbox-branching 1.2.4.** Its contract tier
+  passed on the pair, and each fact of NetBox its code leans on was read again there and none
+  changed the code, so `SUPPORTED` names both pairs and a read of this one no longer carries
+  `netbox.version.unverified`.
 
 ### Known limits
 
@@ -48,8 +53,9 @@ distributions. Each line that ends ([more]) is one question of
   stamp, and the stale rule judges by the stamp. It can also refuse a configuration that was fresh
   at that time, for an edit made after it. A branch but `main` is read as it stood
   ([#29](https://github.com/happypathnetworking/fylgja/issues/29)).
-- NetBox may commit a row of its changelog below one already committed: not read. The NetBox
-  reader's bracket counts rows to catch one, and a changelog that prunes rows could hide it.
+- NetBox may commit a row of its changelog below one already committed. The NetBox reader's bracket
+  counts rows to catch one, and did on NetBox 4.7.6, but a changelog that prunes a row during the
+  same read could hide it, and NetBox's pruning was not read.
   ([more][oq])
 - A `view` grant of NetBox that carries constraints may shorten a list and its count alike, so a
   read could pass on less than NetBox holds, and nothing in the read can tell. Give the reader's

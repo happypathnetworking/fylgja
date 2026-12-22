@@ -196,7 +196,7 @@ def test_each_call_has_plan_0s_signature() -> None:
         "unverified",
     ]
     assert callable(NetBox.close)
-    assert SUPPORTED == (("4.7.5", "1.2.3"),)
+    assert SUPPORTED == (("4.7.5", "1.2.3"), ("4.7.6", "1.2.4"))
 
 
 def test_a_source_and_the_bracket_have_the_names_plan_3_is_typed_against() -> None:

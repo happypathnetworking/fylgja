@@ -45,7 +45,7 @@ UNVERIFIED = Finding(
     rule="netbox.version.unverified",
     severity="warning",
     object="4.8.0/none",
-    message="NetBox is version 4.8.0 naming no netbox-branching, and this reader is verified on 4.7.5 alone.",
+    message="NetBox is version 4.8.0 naming no netbox-branching, and this reader is verified on two pairs alone.",
 )
 
 

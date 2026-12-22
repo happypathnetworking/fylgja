@@ -1325,7 +1325,7 @@ summary always keeps, from at most 987 bytes to at most 1,079 of its 4,092
   documentation range the override names, off the local driver's lab pool, which Docker had
   given it whole, so that the driver found no subnet of the pool free for a twin's lab while
   NetBox was up; `make netbox-up` recreates a standing network of another subnet, the volumes
-  kept. And NetBox is pinned at 4.7.5, two
+  kept. And NetBox was pinned at 4.7.5, two
   days old when it was chosen, on the maintainer's word ([D-099](decisions.md#d-099)).
 - **A change is a branch, and its stages are `main`, its marks and its head**
   ([D-097](decisions.md#d-097)). The first stage is `main` as it stands when the rehearsal

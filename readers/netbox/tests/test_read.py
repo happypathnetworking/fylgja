@@ -29,7 +29,7 @@ UNVERIFIED = Finding(
     rule="netbox.version.unverified",
     severity="warning",
     object="4.8.0/1.2.3",
-    message="NetBox is version 4.8.0 with netbox-branching 1.2.3, and this reader is verified on 4.7.5 alone.",
+    message="NetBox is version 4.8.0 with netbox-branching 1.2.3, and this reader is verified on two pairs alone.",
 )
 OBSERVED = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$")
 

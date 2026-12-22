@@ -147,7 +147,7 @@
    "mapping": {
     "reader": "infrahub-dcim",
     "model": "opsmill/schema-library",
-    "version": "26336e9"
+    "version": "6037e71"
    },
    "fidelity": [
     {

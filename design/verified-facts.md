@@ -6615,6 +6615,8 @@ branch-agnostic kind), and every branch and object made was removed after; `thir
 written, and `main`'s fixture objects only by the last reading, **A pin on `main` between an
 edit and its regeneration**, after every other. The two pin readings on `main` were made again
 the same day on 1.11.11, on new volumes registered and seeded alike, as their bullets say.
+The three dated 2026-12-23 were made after those, on `main` too, on the volumes the contract tier
+had run on; their addresses were deleted.
 The image's files were read with `docker exec … cat` and `python -c`, changing nothing. The
 scripts are in `local/maintenance/2026-12/infrahub-1.12.5-reading/`, one per bullet or group of
 bullets, with their logs. Each timing is one run unless a range or a count is given. *(2026-12-22)*
@@ -6997,6 +6999,27 @@ bullets, with their logs. Each timing is one run unless a range or a count is gi
   regeneration and T_g `17:58:58.623914` after it, the checksum and the storage id as they stood;
   the reader refused `n1` `artifact.stale` before (in 24.4 s) and wrote a blueprint with `n1`'s
   pre-edit configuration after (in 4.7 s). So the reader misreads so on both versions (#29).
+- **When a configuration on `main` was generated, by the log.** `n1`'s `description` edited and its
+  artifact regenerated, `POST /api/artifact/generate/<definition>?branch=main` with `{"nodes":
+  [<the artifact's id>]}`, four times: each logged `infrahub.node.updated` on the artifact
+  (`checksum` and `storage_id`) 0.08 to 1.58 s after the checksum's stamp and
+  `infrahub.artifact.updated`, its `checksum` the one stored, 0.09 to 1.58 s after it. The artifact
+  read `Ready` with the new checksum 6.9, 7.8 and 10.0 s after three of the asks and 55.3 s after
+  the first, the instance started minutes before; three more, later, after 4.7, 5.4 and 6.1 s. At a
+  pin after each of the first three, read when all four were made, the artifact answered that
+  generation's checksum with the last one's stamp, and `InfrahubEvent(branches: ["main"],
+  primary_node__ids: [<the artifact>], event_type: ["infrahub.artifact.updated",
+  "infrahub.artifact.created"], until: <the pin>, order: DESC, limit: 1)` answered that
+  generation's event, with the checksum answered at the pin. A regeneration that stored the same
+  bytes moved no stamp and had logged no event of the artifact 20 s on. *(2026-12-23)*
+- **An address on `main` edited after a pin.** Made, read at a pin 3 s after its create returned,
+  then its `description` edited and read at the same pin again: the `description` as it stood,
+  `updated_at` moved to the edit's, later than the pin, `updated_by` from `__system__` to the
+  admin, and `created_at` unmoved. The edit's event was 0.17 s after its stamp. The create logged
+  no event, nor did two more in 25 s. *(2026-12-23)*
+- **How long the log is kept.** In the task manager's container, Prefect's setting
+  `server.events.retention_period` read 7 days. Whether an older event is gone was not
+  read. *(2026-12-23)*
 - **A pin before a branch's creation is answered, and slowly.** `at` a minute before a branch other
   than `main` was made was answered HTTP 200, in 13.6 to 18.2 s (three reads); the image's
   `BranchQueryTimeValidator` holds a branch's `at` to its origin's creation. Where the branch's

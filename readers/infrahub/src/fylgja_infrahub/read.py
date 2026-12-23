@@ -296,8 +296,9 @@ def _stale(
     """The stale rule over the artifacts `selected` (stale.judge), from the scope's stamps, their cables' and the
     internal query groups' of the queries the scope's artifacts render through, each read at `at`, and the events of
     the branch's history down to the earliest checksum stamp among the devices judged, or `generated_since` where that
-    is later (stale.floor, P3-50): its own log's, and, for a branch but `main`, `main`'s up to its `branched_from`
-    (stale.inherited, P3-45); or `read.incomplete` for
+    is later (stale.floor, P3-50), an artifact regenerated since `at` judged by the generation the log holds of the
+    checksum read (stale.regenerated, D-139): its own log's, and, for a branch but `main`, `main`'s up to its
+    `branched_from` (stale.inherited, P3-45); or `read.incomplete` for
     each of those lists that is not whole, the rule unjudged, since a list in part could pass a stale device. A device
     of `devices` whose artifact was selected and the stamps read did not list is `read.incomplete` too, by its name,
     and the rest are judged. Nothing is read where no artifact was selected, and no event where none of those has a
@@ -331,7 +332,14 @@ def _stale(
     cut = incomplete(groups, branch=branch, at=at)
     if cut is not None:
         return [*unlisted, cut]
-    lowest = stale.floor(stamped.items, selected, generated_since)
+    checksums = {artifact.id: artifact.checksum for device in devices for artifact in device.artifacts.items}
+    generations: dict[str, str | None] = {}
+    for artifact in stale.regenerated(stamped.items, selected, at):
+        logged = conn.generation(branch, stale.logs(branch), artifact, at)
+        held_then = logged is not None and logged.checksum is not None and logged.checksum == checksums.get(artifact)
+        generations[artifact] = logged.occurred_at if logged is not None and held_then else None
+    now = conn.answered_at  # before the events are read, which hold all that was readable by then
+    lowest = stale.floor(stamped.items, selected, generated_since, at=at, generations=generations)
     history: tuple[Event, ...] = ()
     if lowest is not None:
         point = conn.branch(branch).branched_from
@@ -350,6 +358,8 @@ def _stale(
         branch=branch,
         at=at,
         generated_since=generated_since,
+        generations=generations,
+        now=now,
     )
     return [*unlisted, *found]
 

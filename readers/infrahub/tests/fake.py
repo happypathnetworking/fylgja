@@ -29,6 +29,7 @@ from fylgja_infrahub.rows import (
     End4,
     Event,
     Generated,
+    Generation,
     Group,
     Kind,
     Listing,
@@ -123,7 +124,9 @@ def seeded_probe() -> Probe:
 class FakeSource:
     """A `Source` over rows held in its attributes: each call answers what they hold and is recorded in `calls` as
     `(name, branch, at)`, `at` None for a call that takes none; the events' `since` and `floor` are recorded in
-    `events_asked` too, and the logs asked in `logs_asked`, every held event answered whichever logs are asked. It
+    `events_asked` too, and the logs asked in `logs_asked`, every held event answered whichever logs are asked; an
+    artifact's last logged generation is held by its id in `held_generations`, and each asked is recorded in
+    `generations_asked`; Infrahub's clock reads `answered_at`, by default long after every time read. It
     holds no probe, and no probe's stamp, unless `held_probes` and `held_probe_stamps` give
     them. Content is held by storage id, and an id it does not hold is a test's mistake, a `KeyError`. `close` records
     that it was called, as the command closes the connection `connect` answered."""
@@ -139,6 +142,7 @@ class FakeSource:
         held_cables: Listing[CableStamp],
         held_groups: Listing[Group],
         held_events: Listing[Event],
+        held_generations: Mapping[str, Generation] | None = None,
         held_probes: Listing[Probe] | None = None,
         held_probe_stamps: Listing[tuple[str, Stamp]] | None = None,
         branched_from: str = BRANCHED,
@@ -153,6 +157,7 @@ class FakeSource:
         self.held_cables = held_cables
         self.held_groups = held_groups
         self.held_events = held_events
+        self.held_generations = dict(held_generations or {})
         self.held_probes = held_probes if held_probes is not None else listing(KIND, [])
         self.held_probe_stamps = held_probe_stamps if held_probe_stamps is not None else listing(KIND, [])
         self.branched_from = branched_from
@@ -161,6 +166,8 @@ class FakeSource:
         self.calls: list[tuple[str, str, str | None]] = []
         self.events_asked: list[tuple[str, str | None]] = []
         self.logs_asked: list[tuple[str, ...]] = []
+        self.generations_asked: list[tuple[tuple[str, ...], str, str]] = []
+        self.answered_at: str | None = "2026-11-09T12:00:00+00:00"
         self.closed = False
 
     def close(self) -> None:
@@ -199,6 +206,11 @@ class FakeSource:
         self.events_asked.append((since, floor))
         self.logs_asked.append(tuple(logs))
         return self.held_events
+
+    def generation(self, branch: str, logs: Sequence[str], artifact: str, until: str) -> Generation | None:
+        self.calls.append(("generation", branch, None))
+        self.generations_asked.append((tuple(logs), artifact, until))
+        return self.held_generations.get(artifact)
 
     def branch(self, name: str) -> Branch:
         self.calls.append(("branch", name, None))

@@ -27,6 +27,8 @@ import logging
 import re
 import time
 from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC
+from email.utils import parsedate_to_datetime
 from functools import cache
 from importlib import resources
 from pathlib import Path
@@ -51,6 +53,7 @@ from fylgja_infrahub.rows import (
     End4,
     Event,
     Generated,
+    Generation,
     Group,
     Kind,
     Listing,
@@ -157,6 +160,7 @@ class Infrahub:
         self._token = token
         self._sleep = sleep
         self.version = ""
+        self.answered_at: str | None = None
         self.unverified = None
 
     def __repr__(self) -> str:
@@ -262,6 +266,17 @@ class Infrahub:
             reached = lowest is not None and any(times.parse(event.occurred_at) <= lowest for event in rows)
             if reached or not got or len(got) < should or offset >= answered:
                 return Listing("InfrahubEvent", expected, tuple(kept.values()))
+
+    def generation(self, branch: str, logs: Sequence[str], artifact: str, until: str) -> Generation | None:
+        """The last generation of the artifact `artifact` in the logs of the branches `logs`, on `branch`'s own
+        endpoint, no later than `until`, sent as given; None where they hold none, or no longer do."""
+        asked = {"branches": list(logs), "artifacts": [artifact], "until": until}
+        page = self.graphql("generation", asked, branch=branch, at=None).get("InfrahubEvent")
+        got = page.get("edges") if isinstance(page, dict) else None
+        if not isinstance(got, list):
+            raise self._error("reading Generation", _where(branch, None), 200, "HTTP 200: answered no InfrahubEvent")
+        rows = self._rows("generation", _generation, _nodes(got), branch, None)
+        return rows[0] if rows else None
 
     def branch(self, name: str) -> Branch:
         """The branch `name` and when it was made, `Branch(name:)` on the branch's own endpoint; a branch Infrahub
@@ -411,7 +426,9 @@ class Infrahub:
         body: object | None,
     ) -> httpx.Response:
         try:
-            return self._http.request(method, path, params=params, json=body)
+            response = self._http.request(method, path, params=params, json=body)
+            self.answered_at = _date(response.headers.get("Date"))
+            return response
         except httpx.HTTPError as e:
             # Hidden before it is bound: the exception's text can hold the token, and a traceback can show its locals.
             said = self._hide(f"Infrahub at {self._url} was not reached: {type(e).__name__}: {e}")
@@ -682,6 +699,21 @@ def _generated(node: dict[str, Any]) -> Generated:
         _time(checksum if isinstance(checksum, dict) else None, "updated_at"),
         found if isinstance(found, str) and found else None,
     )
+
+
+def _date(value: str | None) -> str | None:
+    """A response's `Date`, in the layout Infrahub writes its times in; None where it is absent or no date."""
+    try:
+        return parsedate_to_datetime(value).astimezone(UTC).isoformat() if value else None
+    except ValueError:
+        return None
+
+
+def _generation(node: dict[str, Any]) -> Generation:
+    occurred, checksum = _time(node, "occurred_at"), node.get("checksum")
+    if occurred is None:
+        raise ValueError("an artifact's event with no occurred_at")
+    return Generation(occurred, checksum if isinstance(checksum, str) and checksum else None)
 
 
 def _cable_stamp(node: dict[str, Any]) -> CableStamp:

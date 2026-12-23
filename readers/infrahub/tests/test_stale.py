@@ -9,6 +9,7 @@ the first instant after the branch's latest write, counting every stamp and ever
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -38,6 +39,7 @@ from fylgja_infrahub.rows import (
     CableStamp,
     Event,
     Generated,
+    Generation,
     Group,
     Listing,
     Stamp,
@@ -705,7 +707,7 @@ def test_the_findings_are_one_a_device_sorted_by_name() -> None:
         {"device-n1": "artifact-n1", "device-n3": "artifact-n3", "device-n2": "artifact-n2"},
         branch="main",
         at=AT,
-        generated_since=None,
+        now=None, generations={}, generated_since=None,
     )
     assert [(f.rule, f.object) for f in found] == [(RULE_STALE, "n1"), (RULE_STALE, "n3")]
     assert "2026-11-09T10:00:09.000000+00:00" in found[0].message, "the latest write, its stamp over the event"
@@ -996,3 +998,201 @@ def test_a_generated_since_later_than_at_is_refused(since: str) -> None:
         assert said in result.findings[0].message
     assert source.calls == []
     assert ran(three_node(), generated_since=AT).findings == (), "at itself is no later than at"
+
+
+# A read of `main` at a past time: Infrahub answers the values as they stood and the stamps as they are, so a stamp
+# later than the time read says nothing of it (design/verified-facts.md, "Infrahub 1.12.5").
+
+SINCE = "2026-11-09T10:09:00.000000+00:00"
+"""A write made after the time read, `AT`."""
+MADE = "2026-11-09T10:00:20.000000+00:00"
+"""When the log says the configuration read at `AT` was generated."""
+BEFORE = "2026-11-09T10:00:00.000000+00:00"
+
+
+def regenerated(source: FakeSource, name: str, *, made: str | None = MADE, checksum: str | None = None) -> None:
+    """The device `name` regenerated after `AT`: its checksum stamped `SINCE`, and the log's last generation of it no
+    later than `AT` at `made`, of `checksum`, by default the one read; none in the log where `made` is None."""
+    generated(source, name, SINCE)
+    (artifact,) = next(d for d in source.held_devices.items if d.name == name).artifacts.items
+    if made is not None:
+        source.held_generations[artifact.id] = Generation(made, checksum or artifact.checksum)
+
+
+def test_an_edit_before_the_time_read_is_stale_though_it_was_regenerated_after() -> None:
+    """The edit at `LATER`, read before its regeneration: what the read made after that regeneration must refuse."""
+    source = three_node()
+    regenerated(source, "n1", made=G)
+    own(source, "n1", stamp("2026-11-09T10:00:30.000000+00:00"))
+    result = ran(source)
+    assert result.blueprint is None
+    assert stale_of(result) == ["n1"]
+    assert source.generations_asked == [(("main",), "artifact-n1", AT)]
+    message = result.findings[0].message
+    for held in (G, SINCE, "event log"):
+        assert held in message
+
+
+def test_a_configuration_fresh_at_the_time_read_stays_fresh_after_a_later_regeneration() -> None:
+    source = three_node()
+    regenerated(source, "n1")
+    own(source, "n1", stamp("2026-11-09T10:00:10.000000+00:00"))
+    result = ran(source)
+    assert result.findings == ()
+    assert result.blueprint is not None
+
+
+def test_no_generation_is_asked_of_the_log_where_every_checksum_was_stamped_by_the_time_read() -> None:
+    source = three_node()
+    ran(source)
+    assert source.generations_asked == []
+
+
+@pytest.mark.parametrize(
+    ("made", "checksum"), [(None, None), (MADE, "another")], ids=["none logged", "of another checksum"]
+)
+def test_a_configuration_whose_generation_the_log_does_not_hold_is_refused(
+    made: str | None, checksum: str | None
+) -> None:
+    source = three_node()
+    regenerated(source, "n1", made=made, checksum=checksum)
+    result = ran(source)
+    assert errors(result) == [(RULE_STALE, "n1")]
+    message = result.findings[0].message
+    assert "not known" in message and SINCE in message and "later time" in message
+    assert ran(source, generated_since="2026-11-09T10:00:40.000000+00:00").findings == ()
+
+
+def test_an_edit_too_near_a_generation_the_log_dates_is_refused() -> None:
+    """The log dates a generation up to seconds late, so an edit in those seconds may be later than it."""
+    source = three_node()
+    regenerated(source, "n1")
+    own(source, "n1", stamp("2026-11-09T10:00:15.000001+00:00"))
+    assert stale_of(ran(source)) == ["n1"]
+    own(source, "n1", stamp("2026-11-09T10:00:15.000000+00:00"))
+    assert ran(source).findings == ()
+
+
+def test_the_events_are_read_down_to_before_the_generation_the_log_dates() -> None:
+    source = three_node()
+    for name in ("n1", "n2", "n3"):
+        regenerated(source, name)
+    ran(source)
+    assert source.events_asked == [(BRANCHED, "2026-11-09T10:00:15.000000+00:00")]
+
+
+Moved = Callable[[FakeSource], None]
+MOVED: dict[str, Moved] = {
+    "the device": lambda source: own(source, "n1", stamp(SINCE)),
+    "an interface": lambda source: interface(source, "n1", "ethernet-1/1", stamp(SINCE)),
+    "an address": lambda source: address(source, "n1", "ethernet-1/2", stamp(SINCE)),
+    "a cable": lambda source: cable(source, L12, stamp(SINCE)),
+    "the platform's name": lambda source: names_at(source, platform=SINCE),
+    "the manufacturer's name": lambda source: names_at(source, manufacturer=SINCE),
+    "a far port's name": lambda source: named(source, "port-n2-ethernet-1/1", name_at=SINCE),
+    "a far device's name": lambda source: named(source, "port-n2-ethernet-1/1", device_name_at=SINCE),
+}
+
+
+@pytest.mark.parametrize("moved", list(MOVED))
+def test_an_edit_made_after_the_time_read_makes_nothing_stale(moved: str) -> None:
+    source = three_node()
+    MOVED[moved](source)
+    logged(source, event(BEFORE, primary="other"), event(SINCE, attributes=("description",)))
+    result = ran(source)
+    assert result.findings == ()
+    assert result.blueprint is not None
+
+
+def test_an_edit_before_the_time_read_whose_stamp_a_later_edit_moved_is_stale_by_its_event() -> None:
+    source = three_node()
+    own(source, "n1", stamp(SINCE))
+    logged(source, event(BEFORE, primary="other"), event(LATER, attributes=("description",)))
+    result = ran(source)
+    assert stale_of(result) == ["n1"]
+    assert LATER in result.findings[0].message
+
+
+def test_an_address_made_after_the_generation_and_edited_after_the_time_read_is_stale_by_its_creation() -> None:
+    """An address made logs no event, and keeps its `created_at` when it is edited."""
+    source = three_node()
+    address(source, "n1", "ethernet-1/2", stamp(SINCE, ADMIN, LATER))
+    logged(source, event(BEFORE, primary="other"))
+    assert stale_of(ran(source)) == ["n1"]
+
+
+def test_an_edit_logged_just_after_the_time_read_may_have_been_made_before_it() -> None:
+    source = three_node()
+    own(source, "n1", stamp(SINCE))
+    near, far = "2026-11-09T10:01:05.000000+00:00", "2026-11-09T10:01:05.000001+00:00"
+    logged(source, event(BEFORE, primary="other"), event(near, attributes=("description",)))
+    assert stale_of(ran(source)) == ["n1"]
+    logged(source, event(BEFORE, primary="other"), event(far, attributes=("description",)))
+    assert ran(source).findings == ()
+
+
+def test_a_log_that_does_not_reach_the_generation_is_refused_where_a_stamp_has_moved() -> None:
+    """Infrahub keeps its events for days, so an edit before the time read may be gone from the log, and a stamp moved
+    since no longer shows it."""
+    source = three_node()
+    own(source, "n1", stamp(SINCE))
+    logged(source, event(SINCE, attributes=("description",)))
+    result = ran(source)
+    assert errors(result) == [(RULE_STALE, "n1")]
+    assert "does not reach" in result.findings[0].message
+
+
+NEAR = "2026-11-09T10:01:01.000000+00:00"
+"""A second after the time read, when the log dates an edit made a second before it."""
+
+
+@pytest.mark.parametrize("account", [ADMIN, OWN], ids=["an operator", "the task workers"])
+def test_an_edit_logged_just_after_the_time_read_counts_whoever_wrote_the_node_since(account: str) -> None:
+    """A regeneration that joins the device to a query group has the task workers restamp it, which hides an edit's
+    stamp as an operator's later write does."""
+    source = three_node()
+    regenerated(source, "n1")
+    own(source, "n1", stamp(SINCE, account, T0))
+    logged(source, event(NEAR, attributes=("description",)), event(BEFORE, primary="other"))
+    assert stale_of(ran(source)) == ["n1"]
+
+
+def test_a_removal_logged_just_after_the_time_read_counts_where_the_device_was_regenerated_since() -> None:
+    """A cable's ends taken off show in the log alone, so no stamp of the intent has moved."""
+    source = three_node()
+    regenerated(source, "n1")
+    port = "port-n1-ethernet-1/1"
+    removed = event(
+        NEAR, kind="DcimCable", primary="cable-x", relationships=(("connected_endpoints", port),), related=(port,)
+    )
+    logged(source, removed, event(BEFORE, primary="other"))
+    assert stale_of(ran(source)) == ["n1"]
+
+
+def test_a_log_that_does_not_reach_the_generation_is_refused_after_the_task_workers_restamp_too() -> None:
+    source = three_node()
+    own(source, "n1", stamp(SINCE, OWN, T0))
+    logged(source, event(SINCE, primary="other"))
+    result = ran(source)
+    assert stale_of(result) == ["n1"]
+    assert "does not reach" in result.findings[0].message
+
+
+@pytest.mark.parametrize("clock", ["2026-11-09T10:01:09+00:00", None], ids=["too soon", "no clock"])
+def test_a_stamp_moved_within_seconds_of_the_time_read_is_refused_until_the_log_is_whole(clock: str | None) -> None:
+    """An edit before the time read may not be in the log yet, and a later edit's stamp hides its own."""
+    source = three_node()
+    own(source, "n1", stamp(NEAR))
+    logged(source, event(BEFORE, primary="other"))
+    source.answered_at = clock
+    result = ran(source)
+    assert stale_of(result) == ["n1"]
+    assert "10 s" in result.findings[0].message
+    source.answered_at = "2026-11-09T10:01:10+00:00"
+    assert ran(source).findings == ()
+
+
+def test_a_read_no_stamp_has_moved_since_needs_no_clock() -> None:
+    source = three_node()
+    source.answered_at = None
+    assert ran(source).findings == ()

@@ -158,6 +158,7 @@ already have been weighed.
 | [D-131](#d-131) | `fylgja-examples` and 1.1.0's candidate as built: the core's base install pinned with `[server]` in the `dev` extra, a candidate branch that names TestPyPI as an index of its own, and the readers' floors moved with the release's test unchanged | Process and repository |
 | [D-132](#d-132) | 1.1.0's candidate accepted as made: `1.1.0rc1` installed from TestPyPI, both demonstrations passed from a clone of `fylgja-examples` at its candidate branch, `nornir-ospf`'s in the same clone, and each tier here whole on the candidate's commit | The project and its shape |
 | [D-133](#d-133) | Maintenance is a lane of its own: a pass each month, an issue with a note for each change, and a release on the maintainer's word | Process and repository |
+| [D-139](#d-139) | A read of `main` at a past time is judged by Infrahub's event log where a stamp is later than the time read, and refused where the log cannot say | Intent and the blueprint |
 
 The [Parked](#parked) and [Open questions](#open-questions) sections follow the entries.
 
@@ -1517,6 +1518,8 @@ Superseded in part by [D-089](#d-089) on 2026-11-12: nothing regenerates unasked
 rule reads every node a configuration renders from, the task workers' account discounted and
 `__system__` never; a read is pinned the instant after a write; and the schema is checked by
 its structure, at no commit.
+Added to by [D-139](#d-139) on 2026-12-23: at a time already past, a stamp of `main` later than it
+is not judged by.
 
 #### Context
 
@@ -1673,6 +1676,8 @@ change the maintainer creates would be rehearsed at once, with no marks to find.
 what its Context says of regeneration, what the stale rule reads, the time a read is pinned
 at, and how the schema's library is told. Details it in `generated_since`, in `head` and in
 which devices are judged. The rest stands.
+Added to by [D-139](#d-139) on 2026-12-23: at a time already past, a stamp of `main` later than it
+is not judged by.
 
 #### Context
 
@@ -2409,6 +2414,64 @@ A list asked by ids:
   `GIT_ROOT`, read in the installed source and not run. The README says so.
 - [core.md](core.md)'s "Phase 11" says the bracket, the groups and the batches as built, each
   beside the sentence it bends.
+
+<a id="d-139"></a>
+### D-139 — A read of `main` at a past time is judged by Infrahub's event log where a stamp is later than the time read, and refused where the log cannot say
+
+**Status:** Accepted 2026-12-23 (#29). Adds to [D-082](#d-082) and [D-089](#d-089), whose rule
+stands: a configuration older than its intent is refused. It says what the rule reads where a stamp
+answered is not of the time read.
+
+#### Context
+
+D-089's rule compares stamps. At a time already past, `main` answers each value as it stood and the
+stamp of its latest write, whenever that was, where another branch answered the stamp of the time
+read ([verified-facts.md](verified-facts.md), "Infrahub 1.12.5"). So a read of `main` pinned
+between an edit and its regeneration, and made after the regeneration, gave a blueprint with the
+configuration from before the edit and no finding: the one thing the rule is there to refuse. The
+other way round, an edit made after the time read refused a configuration that was fresh at it.
+
+#### Options considered
+
+- **Refuse every past read of `main` whose stamps have moved since.** Not taken: it is safe, but a
+  read once good would be refused for good after the next edit or regeneration.
+- **Judge by the event log alone, on every read.** Not taken: an address made logs no event, and the
+  log dates a write seconds late and keeps it for days, where a stamp is exact and stays.
+- **The log only where a stamp is later than the time read.** Chosen.
+
+#### Decision
+
+A stamp no later than the time read is judged by as before, so a read at `head` is unchanged. Where a
+stamp is later:
+
+- **The generation** is the last one the log holds of the artifact no later than the time read, and
+  only where the checksum it names is the checksum read. The caller's `generated_since` stands in
+  for it as it does for a checksum's stamp.
+- **The intent** is each node's `created_at`, which no write moves, and the events of its writes up
+  to the time read.
+- **What is near counts against the configuration.** An event was logged up to 2.46 s after its
+  write's stamp, and the rule allows 5 s: an edit in the 5 s before a generation the log dates, or
+  logged in the 5 s after the time read, refuses the device.
+- **What the log may not yet hold is refused.** A write's events were first readable up to 5.92 s
+  after its answer, so where a stamp has moved since a time read less than 10 s ago, the device is
+  refused until they have passed, told by the `Date` of Infrahub's own answers, since the reader's
+  clock may differ. The task workers' restamp counts as a stamp moved: it hides an operator's.
+- **What the log cannot say is refused**, as `artifact.stale`, the message saying which: no
+  generation of the configuration read, or a log that does not reach back to the generation.
+
+#### Consequences
+
+- A write made between `head` and the read it pins refuses the devices it touched until 10 s after
+  the time read, and at that time for good where it was logged within 5 s of it: read at a later
+  time.
+- A past read of `main` asks the log once more for each artifact regenerated since, and nothing more
+  at `head`.
+- A past read of `main` from before the log's oldest event is refused once its stamps have moved:
+  the log's retention was read as 7 days, set on the instance and not by the reader.
+- An edit whose regeneration was asked for at once can be refused at a past time though it was fresh:
+  the quickest regeneration read took 4.7 s. Reading at a later time answers it.
+- The contract tier does not hold this, since it writes nothing on `main`. The reader's upgrade
+  procedure reads it again: its table of facts names the readings.
 
 ## The compiler and the bundle
 

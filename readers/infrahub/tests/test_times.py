@@ -78,3 +78,8 @@ def test_more_than_six_fractional_digits_are_invalid() -> None:
     assert repr(value) in finding.message, "the value is quoted as the other message quotes it"
     assert times.invalid("2026-11-09T10:00:00.123456500Z") is not None
     assert times.parse(value) == times.parse("2026-11-09T10:00:00.123456+00:00") + 500
+
+
+def test_shifted_moves_a_time_by_seconds_either_way_in_its_own_zone() -> None:
+    assert times.shifted("2026-11-09T10:00:03.250000Z", 5) == "2026-11-09T10:00:08.250000Z"
+    assert times.shifted("2026-11-09T10:00:03+00:00", -5) == "2026-11-09T09:59:58.000000+00:00"

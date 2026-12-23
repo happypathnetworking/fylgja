@@ -16,7 +16,7 @@ which records what has been verified against containerlab, clabernetes, Infrahub
 Prefect and the network operating systems, with versions and dates. [integrating.md](docs/integrating.md)
 shows how to join Fylgja to a source of truth and a platform of your own, walked through the
 example orchestrator, which lives in
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/).
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/).
 
 This repository, **fylgja-core**, holds two pieces: the core, which turns a blueprint into a
 twin and knows no source of truth ([D-003](design/decisions.md#d-003)); and a reader for each source
@@ -24,7 +24,7 @@ of truth, [Infrahub](readers/infrahub/README.md), [NetBox](readers/netbox/README
 [Nautobot](readers/nautobot/README.md), the last published from 1.1.0
 ([D-121](design/decisions.md#d-121)). The example orchestrator and the demonstrations
 ([D-081](design/decisions.md#d-081)) are in
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/),
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/),
 which keeps this repository's paths ([D-126](design/decisions.md#d-126)). It is a
 rebuild, in Python, of a prototype with a Go core (`happypathnetworking/fylgja-prototype`), on a
 clean break in formats ([D-001](design/decisions.md#d-001), [D-002](design/decisions.md#d-002));
@@ -704,21 +704,21 @@ make contract-nautobot    # the Nautobot contract tier against it
 ## Running the example orchestrator
 
 The example orchestrator is not in this repository: it moved to
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/)
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/)
 ([D-126](design/decisions.md#d-126)), which runs it against the released
 packages of this one. Its edge, the Prefect server and the runner, the accounts it holds in each
 source and the lines of
 `local/.env` that are its own are set up in that repository's
-[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#running-the-example-orchestrator)
-at the tag `v1.1.0`, which says what
+[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#running-the-example-orchestrator)
+at the tag `v1.1.1`, which says what
 each of its make targets does. What this repository gives it is the development sources, each behind
 the targets above.
 
 ## The demonstrations
 
 The demonstrations, `make infrahub-demo` and `make netbox-demo`, are `fylgja-examples`' too: its
-[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#the-demonstrations)
-at the tag `v1.1.0` holds what only a contributor
+[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#the-demonstrations)
+at the tag `v1.1.1` holds what only a contributor
 needs of them. [docs/demonstrations.md](docs/demonstrations.md) says where they went and links their
 page for a user.
 
@@ -749,16 +749,16 @@ that repository having no tag for it, and again at its tag after the release
 A proposed change of the seeded branch rehearsed through Infrahub's own check `fylgja-twin` is a run
 of the example,
 and its runbook is `fylgja-examples`'
-[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#through-infrahubs-check)
-at the tag `v1.1.0`.
+[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#through-infrahubs-check)
+at the tag `v1.1.1`.
 
 ### Through NetBox's tag
 
 A branch built in the development NetBox in steps, each marked, then given its tag and rehearsed
 through NetBox's own
 webhook, is a run of the example, and its runbook is `fylgja-examples`'
-[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#through-netboxs-tag)
-at the tag `v1.1.0`.
+[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#through-netboxs-tag)
+at the tag `v1.1.1`.
 
 ### From the Nautobot reader
 

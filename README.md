@@ -44,7 +44,7 @@ Ready.
 
 The demonstrations start a source of truth, seed it with a network, make a change in it and
 rehearse the change on a twin, from a clone of their own repository,
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/). [The demonstrations](docs/demonstrations.md) say
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/). [The demonstrations](docs/demonstrations.md) say
 where they went and link what the host needs and what each one writes.
 
 ## Read on

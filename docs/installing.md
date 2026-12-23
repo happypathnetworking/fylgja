@@ -18,7 +18,7 @@ the core in.
 
 The example orchestrator, which rehearses a change of a source of truth on a twin, is not
 published, and lives in its own repository,
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/). It is installed from a clone of that repository and is described in
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/). It is installed from a clone of that repository and is described in
 [integrating Fylgja](integrating.md).
 
 ## What it needs

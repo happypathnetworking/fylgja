@@ -2,7 +2,7 @@
 
 This page is for someone who runs a source of truth and an orchestration platform of their
 own, and wants a change rehearsed on a twin before it reaches the network. The example lives
-in [`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/),
+in [`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/),
 and this page links its files at that tag. Fylgja ships three
 pieces, held to three standards ([D-081](../design/decisions.md#d-081)): the **core**, which
 turns a blueprint into a twin; a **reader** for each source of truth, which turns that source
@@ -95,14 +95,14 @@ its token must be allowed is its README's
 
 The example is three layers ([D-085](../design/decisions.md#d-085)), its change source one for
 each source of truth it reads, under
-[`orchestrator/`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/orchestrator/src/fylgja_orchestrator/):
+[`orchestrator/`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/orchestrator/src/fylgja_orchestrator/):
 
 | Layer | Where | Who replaces it |
 |---|---|---|
 | The **rehearsal library**: plan, create, step, rehearse, the two documents and the report | `rehearsal/` | Nobody need: it imports the core's client and model alone, and names no source and no workflow engine |
-| The **Infrahub change source**: the open proposed change of a branch, its stages, each read through the reader, the report posted | `infrahub/`, with the stage kind [`infrahub/schema/fylgja-stage.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/infrahub/schema/fylgja-stage.yml) | Someone whose source of truth is not Infrahub |
-| The **NetBox change source**: a branch by its name, its stages `main`, its marks and its head, a mark taken when its step exists, the request taken off the branch, the report filed as one journal entry | `netbox/`, with the trigger in NetBox that [`netbox/seed/hook.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/netbox/seed/hook.py) installs | Someone whose source of truth is not NetBox |
-| The **edge**: two Prefect deployments, the command line, and Infrahub's two checks | `edge/`, and [`infrahub/checks/`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/infrahub/checks/) | Someone whose platform is not Prefect, or whose source runs no checks |
+| The **Infrahub change source**: the open proposed change of a branch, its stages, each read through the reader, the report posted | `infrahub/`, with the stage kind [`infrahub/schema/fylgja-stage.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/infrahub/schema/fylgja-stage.yml) | Someone whose source of truth is not Infrahub |
+| The **NetBox change source**: a branch by its name, its stages `main`, its marks and its head, a mark taken when its step exists, the request taken off the branch, the report filed as one journal entry | `netbox/`, with the trigger in NetBox that [`netbox/seed/hook.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/netbox/seed/hook.py) installs | Someone whose source of truth is not NetBox |
+| The **edge**: two Prefect deployments, the command line, and Infrahub's two checks | `edge/`, and [`infrahub/checks/`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/infrahub/checks/) | Someone whose platform is not Prefect, or whose source runs no checks |
 
 The two sources show the seam's two ends ([D-097](../design/decisions.md#d-097)). Infrahub is
 read at any earlier time, and its trigger, a check, waits for the rehearsal's answer and
@@ -141,7 +141,7 @@ and no server:
 - `serve`, the runner, the one command that loads Prefect.
 
 **The checks**, `fylgja-step` and `fylgja-twin`
-([`.infrahub.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/.infrahub.yml)),
+([`.infrahub.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/.infrahub.yml)),
 are glue
 on Infrahub's task worker, the standard library and httpx alone (`fylgja_glue.py`). Each finds
 the open proposed change of the branch it runs on, starts its deployment, waits, cancels at its
@@ -150,7 +150,7 @@ nothing of the rehearsal's and write nothing to Infrahub.
 
 **NetBox's trigger** is NetBox's own: the tag `fylgja-rehearse`, an event rule and a webhook to
 Prefect's API, which
-[`netbox/seed/hook.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/netbox/seed/hook.py)
+[`netbox/seed/hook.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/netbox/seed/hook.py)
 installs (the
 example's `netbox-hook` target). No code of the example's runs in NetBox, and nothing waits for the
 run
@@ -160,10 +160,10 @@ run
 Read `infrahub/source.py` or `netbox/source.py` beside `rehearsal/source.py`: each shows one way
 to find a change from what a trigger names, order its stages, read each into a blueprint through
 a reader, and post a report. Their rules are their own, catalogued in the example's
-[`orchestrator/rules.md`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/rules.md),
-[Infrahub's](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/rules.md#findings-the-infrahub-change-source)
+[`orchestrator/rules.md`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/rules.md),
+[Infrahub's](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/rules.md#findings-the-infrahub-change-source)
 and
-[NetBox's](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/rules.md#findings-the-netbox-change-source).
+[NetBox's](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/rules.md#findings-the-netbox-change-source).
 
 ## The seams
 
@@ -180,7 +180,7 @@ branch or `main` as it stands ([its README](../readers/netbox/README.md#the-libr
 change or twin: which branch to read, and for Infrahub at what time, is its caller's.
 
 **`ChangeSource`'s four calls**
-([`rehearsal/source.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/src/fylgja_orchestrator/rehearsal/source.py)),
+([`rehearsal/source.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/src/fylgja_orchestrator/rehearsal/source.py)),
 and three
 attributes:
 
@@ -207,7 +207,7 @@ stored artifact. So a source whose stages cannot be read twice, or whose trigger
 sent once, can answer the same four calls: NetBox's is such a source.
 
 **`EdgeSource`'s three more**
-([`edge/run.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/src/fylgja_orchestrator/edge/run.py)),
+([`edge/run.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/src/fylgja_orchestrator/edge/run.py)),
 which only the edge asks:
 `is_draft(change)`, whether the change is a draft, which the edge refuses before the core is
 asked anything (no NetBox branch is one); `claim(change)`, the request that started the
@@ -229,10 +229,10 @@ change is seeded and marked once for each core it is rehearsed through, and a pa
 be marked again, since NetBox reads no earlier time.
 
 **The two documents**, the plan
-([`plan-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/formats/plan-1.schema.json))
+([`plan-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/formats/plan-1.schema.json))
 and the
 rehearsal
-([`rehearsal-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/formats/rehearsal-1.schema.json)).
+([`rehearsal-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/formats/rehearsal-1.schema.json)).
 What runs the
 library reads two members of each, and nothing else need be read:
 
@@ -249,7 +249,7 @@ Every other member is the report's or a command's
 
 The development host runs the example with Infrahub as the section
 [Running the example
-orchestrator](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#running-the-example-orchestrator)
+orchestrator](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#running-the-example-orchestrator)
 of the example's CONTRIBUTING sets it
 up: the development Infrahub, the edge's Prefect server on port 4200 of the Docker bridge's
 gateway, the runner, and the core.
@@ -329,11 +329,11 @@ Two facts of Infrahub 1.11.11 bear on any deployment of these checks
 
 The development host runs the example with NetBox as the section
 [With
-NetBox](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#with-netbox)
+NetBox](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#with-netbox)
 of the example's CONTRIBUTING sets it up: the development NetBox, the edge's
 Prefect server on port 4200 of the Docker bridge's gateway, the runner of the source `netbox`,
 and the core. NetBox's worker reaches Prefect as `host.docker.internal:4200`, the name
-[`netbox/dev/compose.override.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/netbox/dev/compose.override.yml)
+[`netbox/dev/compose.override.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/netbox/dev/compose.override.yml)
 of the example's development NetBox gives the development host.
 
 ```text
@@ -355,7 +355,7 @@ runner       --> Prefect      the rehearsal 1 document, filed as the run's artif
 ```
 
 1. **The change is built and marked.**
-   [`netbox/seed/change.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/netbox/seed/change.py)
+   [`netbox/seed/change.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/netbox/seed/change.py)
    (the example's `netbox-change` target) deletes the
    branch `NETBOX_BRANCH` names, `third-link` by default, where it stands, every journal entry on
    it with it, and makes it anew from `main`, waited for until `ready`. It writes the change's two
@@ -363,7 +363,7 @@ runner       --> Prefect      the rehearsal 1 document, filed as the run's artif
    then the address `192.0.2.1/24` on `n1`'s end, and marks each as soon as it exists by the
    example's own command, `fylgja-orchestrator stage mark --branch <branch> --label <label>`, run
    through
-   [`scripts/edge_dev.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/scripts/edge_dev.py)
+   [`scripts/edge_dev.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/scripts/edge_dev.py)
    `run --source netbox` under the example's token. `stage mark`
    (`edge/cli.py`, and `NetBoxSource.mark` in `netbox/source.py`) refuses a label the branch
    already has, `main`, `head` or one that is no label, with nothing read through the reader or
@@ -374,7 +374,7 @@ runner       --> Prefect      the rehearsal 1 document, filed as the run's artif
    exits 1 and stops the change, the branch left as it stands for reading. The core must be
    running while the change is marked, since a mark's blueprint is the core's.
 2. **The tag.**
-   [`netbox/seed/hook.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/netbox/seed/hook.py)
+   [`netbox/seed/hook.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/netbox/seed/hook.py)
    (the example's `netbox-hook` target) installs the trigger on `main` with the
    superuser's token, each part found by its name or made, and left: the tag `fylgja-rehearse`,
    limited to branches; the webhook `fylgja-rehearse`, a `POST` to
@@ -418,7 +418,7 @@ runner       --> Prefect      the rehearsal 1 document, filed as the run's artif
    gates nothing, and the merge is NetBox's alone.
 
 **A mark the rehearsal cannot use** refuses its stage, by a finding of the source's that names it
-([`orchestrator/rules.md`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/rules.md#findings-the-netbox-change-source)):
+([`orchestrator/rules.md`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/rules.md#findings-the-netbox-change-source)):
 two
 entries of one label, `mark.duplicate`; a line of an entry missing, there twice or malformed, or
 its label missing, `main`, `head` or not of a label's form, `mark.malformed`; one read under
@@ -548,12 +548,12 @@ be refused again.
   platform's address and its basic auth alone, `FYLGJA_ORCHESTRATOR_ADDRESS`, a host and a port
   with no scheme, and `FYLGJA_ORCHESTRATOR_AUTH`, which
   `fylgja-examples`' override gives them
-  ([`infrahub/dev/compose.override.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/infrahub/dev/compose.override.yml));
+  ([`infrahub/dev/compose.override.yml`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/infrahub/dev/compose.override.yml));
   this repository's gives them neither. The rehearsal's
   code and its tokens stay in the runner.
 - **The Infrahub account `fylgja-orchestrator`** has one role, in one group, of four
   permissions
-  ([`infrahub/seed/account.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/infrahub/seed/account.py)):
+  ([`infrahub/seed/account.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/infrahub/seed/account.py)):
   `object:Core:ChangeThread:create:allow_default` and
   `object:Core:ThreadComment:create:allow_default`, which a thread and its comments take;
   `global:edit_default_branch:allow_default`, since both are written on `main`; and the
@@ -579,12 +579,12 @@ be refused again.
   `FYLGJA_ORCHESTRATOR_API_TOKEN` and `FYLGJA_ORCHESTRATOR_NETBOX_TOKEN`, with Prefect's basic
   auth, and nothing of the superuser's, of the reader's account or of Infrahub's; a command by
   hand is given the same through
-  [`scripts/edge_dev.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/scripts/edge_dev.py)
+  [`scripts/edge_dev.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/scripts/edge_dev.py)
   `run --source netbox`, with nothing of
   Prefect's.
 - **The NetBox account `fylgja-orchestrator`** is no superuser, and holds four grants
   (`GRANTS` in
-  [`netbox/seed/account.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/netbox/seed/account.py),
+  [`netbox/seed/account.py`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/netbox/seed/account.py),
   made by the example's `netbox-seed` target): `view` of the nine types a
   read lists, and `view` with `render_config` on `dcim.device`, as the reader's account holds
   them, since the source reads through the reader with its own token; `view` and `add` on

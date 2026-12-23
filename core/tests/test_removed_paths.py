@@ -36,7 +36,7 @@ def _tracked() -> list[str]:
 
 def test_the_scan_is_not_blind() -> None:
     assert len(_tracked()) > 100
-    link = "https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/x.md"
+    link = "https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/x.md"
     assert LINK.sub("", f"see {link} now") == "see  now"
     assert LINK.sub("", f"see [`orchestrator/`]({link}) now") == "see  now"
     assert re.search(BOUNDARY + re.escape("orchestrator/"), "see orchestrator/rules.md")

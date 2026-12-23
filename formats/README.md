@@ -77,7 +77,7 @@ relative to them.
     [`readers/nautobot/rules.md`](../readers/nautobot/rules.md)
     ([D-118](../design/decisions.md#d-118)). Rules for stages and rehearsals are the example
     orchestrator's ([D-081](../design/decisions.md#d-081)), in
-    [`orchestrator/rules.md`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/orchestrator/rules.md)
+    [`orchestrator/rules.md`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/orchestrator/rules.md)
     of `fylgja-examples`.
 12. **A device name is a DNS-1123 label** of at most 63 characters
     ([D-038](../design/decisions.md#d-038)). It becomes the node's host name, its container
@@ -127,9 +127,9 @@ relative to them.
     names its run's operation, so findings 1 gains `restore` beside API 1.
 23. **The plan and the rehearsal are the example orchestrator's documents,** and their
     files,
-    [`plan-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/formats/plan-1.schema.json)
+    [`plan-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/formats/plan-1.schema.json)
     and
-    [`rehearsal-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/formats/rehearsal-1.schema.json),
+    [`rehearsal-1.schema.json`](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/formats/rehearsal-1.schema.json),
     are in `fylgja-examples`,
     which carries them in its wheel and not the core's ([D-084](../design/decisions.md#d-084),
     [D-126](../design/decisions.md#d-126)). Each `$ref`s nothing outside the two files.

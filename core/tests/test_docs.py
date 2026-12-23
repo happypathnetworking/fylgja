@@ -118,7 +118,7 @@ def test_no_link_into_fylgja_examples_is_at_main() -> None:
                 f"{name}: a link into fylgja-examples at {ref or 'no ref'}"
 
 
-def test_each_link_into_fylgja_examples_is_at_v1_1_0() -> None:
+def test_each_link_into_fylgja_examples_is_at_v1_1_1() -> None:
     texts = _tracked_texts()
     seen = 0
     for name, body in texts.items():
@@ -126,7 +126,7 @@ def test_each_link_into_fylgja_examples_is_at_v1_1_0() -> None:
             continue
         for ref in EXAMPLES.findall(body):
             seen += 1
-            assert ref == "v1.1.0", f"{name}: a link into fylgja-examples at {ref or 'no ref'}"
+            assert ref == "v1.1.1", f"{name}: a link into fylgja-examples at {ref or 'no ref'}"
     assert seen, "the parse is blind"
 
 

@@ -2,7 +2,7 @@
 
 The terms Fylgja uses, alphabetically. A term marked *(orchestrator)* belongs to a reader under
 `readers/` or to the example orchestrator, which lives in the repository
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/), and to the
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/), and to the
 source of truth they join: the core never uses it, but it is met in a
 blueprint's `source` or in these documents. See also
 [architecture.md](../design/architecture.md) and the formats in [`formats/`](../formats/README.md).
@@ -16,7 +16,7 @@ Through NetBox's tag, phase 9's: a branch built in steps, each marked, then give
 `fylgja-rehearse`, which starts the rehearsal through NetBox's webhook and Prefect
 ([core.md](../design/core.md#phase-9-the-netbox-reader-and-the-examples-netbox-change-source-settled-2026-11-12)).
 Those two runs are made on the example, which moved to `fylgja-examples`, and are run from its
-[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.0/CONTRIBUTING.md#the-acceptance-run).
+[CONTRIBUTING.md](https://github.com/happypathnetworking/fylgja-examples/blob/v1.1.1/CONTRIBUTING.md#the-acceptance-run).
 From the Nautobot reader, phase 11's: the seed read by `fylgja-nautobot`, a twin of it created,
 verified and destroyed on the local driver
 ([core.md](../design/core.md#phase-11-the-nautobot-reader-settled-2026-11-19)), with the runbook in
@@ -140,7 +140,7 @@ since a proposed change's checks ask again only when they run again
 from the branch's journal and their blueprints from the core, takes the tag off the branch as
 its claim, and files the report as one journal entry on the branch, its kind the verdict
 ([D-097](../design/decisions.md#d-097)). Both are in the package `fylgja_orchestrator` of
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/orchestrator/src/fylgja_orchestrator/).
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/orchestrator/src/fylgja_orchestrator/).
 
 **clabernetes** — containerlab on Kubernetes, one pod per node. The production *driver*,
 with a namespace and a NetworkPolicy per twin and a LoadBalancer per node

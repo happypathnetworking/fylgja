@@ -39,7 +39,7 @@ reader**, under `readers/infrahub/`, the **NetBox reader**, under `readers/netbo
 ([D-095](decisions.md#d-095)), and the **Nautobot reader**, under `readers/nautobot/`, built here and
 published from 1.1.0 ([D-118](decisions.md#d-118), [D-121](decisions.md#d-121)), none importing
 another. An **example orchestrator**, kept in the repository
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/)
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/)
 ([D-126](decisions.md#d-126)),
 resolves each stage of a change, a proposed change in Infrahub or a branch in
 NetBox, to a blueprint through that source's reader, or, for a mark in NetBox, from the core

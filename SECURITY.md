@@ -50,7 +50,7 @@ found, how to reproduce it, and the commit it applies to.
 **In scope**: the core under `core/`, the readers under `readers/`, `infrahub/` and `netbox/`, whose
 seeds and development setups run beside a source of truth, the scripts under `scripts/`, and the
 workflows under `.github/workflows/`. The example orchestrator and its checks live in
-[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.0/), a repository
+[`fylgja-examples`](https://github.com/happypathnetworking/fylgja-examples/tree/v1.1.1/), a repository
 of their own, and are not this repository's.
 
 **Not in scope**:

@@ -4,7 +4,7 @@ What each release changed for a user, newest first, and its known limits ([D-106
 release's section is headed `## <version> - <date>`, `unreleased` standing in the date until the commit that is tagged
 dates it.
 
-## 1.1.1 - unreleased
+## 1.1.1 - 2026-12-23
 
 The three readers verified on newer versions of their sources, and a stale configuration on
 Infrahub's `main` told at a past time too. The four distributions are released at 1.1.1 together,

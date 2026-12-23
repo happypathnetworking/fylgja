@@ -24,7 +24,7 @@ from fylgja_infrahub.rows import RULE_INCOMPLETE, Port
 from fylgja_infrahub.schema import RULE_KIND_MISSING
 from fylgja_infrahub.times import RULE_INVALID as RULE_AT_INVALID
 
-T = "2026-11-09T10:00:00.000000+00:00"
+T = "2026-11-09T10:01:00.000000+00:00"
 FIXTURE = json.loads(THREE_NODE.read_text())
 LIBRARY = (THREE_NODE.parents[2] / "infrahub" / "schema" / "dcim" / "COMMIT").read_text().strip()
 """The library's commit the development Infrahub loads, which the envelope's `mapping.version` names."""

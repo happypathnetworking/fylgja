@@ -36,10 +36,19 @@ from the events' floor; a write on `main` after the branch was made is not the b
 
 `head`'s arithmetic counts every stamp and every event, nothing discounted: it is a time to read at, not a judgement,
 and the workers' own restamp is a write a read must be pinned after.
+
+`main`'s stamps are read as they stand whatever time is read: at a time already past, a node or a checksum written
+since answers its value as it was then and the stamp of the later write. So a stamp later than the time read says
+nothing of that time, and is not judged by (D-139). The configuration's generation is then the log's last one of the
+artifact no later than the time read, where it stored the checksum read; the node's own is its `created_at`, which no
+write moves, and its writes before the time read are the log's. The log dates a write up to seconds after its stamp,
+so what lies within `LOGGED_S` of a time taken from it is counted against the configuration; and where the log does
+not hold what the rule needs of it, the device is refused.
 """
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Collection, Mapping, Sequence
 
 from fylgja_core.findings import Finding
@@ -72,6 +81,11 @@ REVERSE = {"DcimPlatform": frozenset({"devices"}), "OrganizationManufacturer": f
 """The relationships of a kind that list what points at it, which the mapping never renders, a write to which alone is
 no intent: a device made or re-platformed elsewhere may name the platform, and a platform the manufacturer, and would
 otherwise make every device on them stale (P3-31; not read)."""
+
+LOGGED_S = 5
+"""The seconds an event's `occurred_at` is taken to follow its write's stamp by, at most: 0.03 to 2.46 s was read for an
+edit and 0.05 to 1.71 s for a generation (design/verified-facts.md, "Infrahub 1.11.11", "Infrahub 1.12.5"). Too long a
+time refuses an edit whose regeneration was asked for at once and was quick; too short a one passes a stale read."""
 
 CREATED = "infrahub.node.created"
 DELETED = "infrahub.node.deleted"
@@ -191,12 +205,16 @@ def judge(
     branch: str,
     at: str,
     generated_since: str | None,
+    generations: Mapping[str, str | None],
 ) -> tuple[Finding, ...]:
     """`artifact.stale` for each device of `devices` whose intent was written later than its configuration was
     generated, `selected` naming by a device's id the id of the artifact the read chose for it; `artifact.unready` for
     one whose artifact has no checksum stamp, whatever `generated_since` says; and `read.incomplete` for one whose
     artifact the stamps read did not list. A device not selected is not judged. The workers' accounts are the makers
-    of `groups`; one finding a device, in name order."""
+    of `groups`; one finding a device, in name order. `generations` holds, for each artifact of `regenerated`, when
+    the log says the configuration read was generated, None where it does not say; a device is refused as stale too
+    where that is None and no `generated_since` is given, and where a stamp of its intent is later than `at` and
+    `events` does not reach back to the generation."""
     own = frozenset(group.created_by for group in groups if group.created_by is not None)
     kinds = _kinds(schema)
     ours = [event for event in events if _intent(event, kinds)]
@@ -220,16 +238,50 @@ def judge(
             )
             found.append(Finding(rule=RULE_UNREADY, severity="error", object=device.name, message=message))
             continue
-        since = generated_since if generated_since is not None and times.later(generated_since, checksum_at) else None
-        when, event = written(device, cables, ours, own, at)
-        if when is None or not times.later(when, since or checksum_at):
+        redone = times.later(checksum_at, at)
+        made = generations.get(artifact.id) if redone else checksum_at
+        since = generated_since if generated_since and (made is None or times.later(generated_since, made)) else None
+        base = since or made
+        if base is None:
+            message = (
+                f"Device {device.name}'s artifact {artifact.definition} on branch {branch} was generated again at "
+                f"{checksum_at}, after the time read, {at}, and Infrahub's event log holds no generation of the "
+                "configuration read, so when that was generated is not known and it may be older than its intent: read "
+                "at a later time, or with a generated_since at which a regeneration is known to have completed."
+            )
+            found.append(Finding(rule=RULE_STALE, severity="error", object=device.name, message=message))
+            continue
+        then, joined, moved = _as_of(device, cables, own, at)
+        if moved and not any(times.parse(event.occurred_at) <= times.parse(base) for event in events):
+            message = (
+                f"Device {device.name}'s intent on branch {branch} was written after the time read, {at}, and "
+                f"Infrahub's event log does not reach back to {base}, when its artifact {artifact.definition} was "
+                "generated, so whether it was written between the two is not known: regenerate it in Infrahub and read "
+                "at a later time."
+            )
+            found.append(Finding(rule=RULE_STALE, severity="error", object=device.name, message=message))
+            continue
+        when, event = written(then, joined, ours, own, times.shifted(at, LOGGED_S) if moved else at)
+        bound = times.shifted(base, -LOGGED_S) if redone and since is None else base
+        if when is None or not times.later(when, bound):
             continue
         by = f" (Infrahub's event log: {event.name} of the {event.kind} {event.primary})" if event is not None else ""
         generated = (
             f"at {since}, the generated_since given, its checksum stamped {checksum_at}"
             if since is not None
+            else f"up to {LOGGED_S} s before {base} by Infrahub's event log, its checksum stamped anew at {checksum_at}"
+            if redone
             else f"when its checksum was stamped, {checksum_at}"
         )
+        if redone or times.later(when, at):
+            message = (
+                f"Device {device.name}'s intent on branch {branch} at {at} was written at {when}{by}, and its artifact "
+                f"{artifact.definition} was generated {generated}. Infrahub's event log dates a write up to {LOGGED_S} "
+                "s late, so the configuration read may be older than its intent: read at a later time, at which it is "
+                "regenerated, or with a generated_since at which a regeneration is known to have completed."
+            )
+            found.append(Finding(rule=RULE_STALE, severity="error", object=device.name, message=message))
+            continue
         message = (
             f"Device {device.name}'s intent on branch {branch} at {at} was written at {when}{by}, later than its "
             f"artifact {artifact.definition} was generated, {generated}, and Infrahub regenerates an artifact only "
@@ -240,23 +292,92 @@ def judge(
     return tuple(found)
 
 
+def _as_of(
+    device: Stamped, cables: Sequence[CableStamp], own: frozenset[str], at: str
+) -> tuple[Stamped, tuple[CableStamp, ...], bool]:
+    """`device` and its cables among `cables` with no stamp later than `at`, and whether one was: a node written since
+    counts by its `created_at`, where that is no later, and a `name` written since by nothing, their writes before `at`
+    being the log's to show. A write of the workers' accounts `own` moves nothing the rule counts."""
+    limit = times.parse(at)
+    moved = False
+
+    def past(time: str | None) -> bool:
+        return time is not None and times.parse(time) > limit
+
+    def stood(stamp: Stamp) -> Stamp:
+        nonlocal moved
+        if not past(stamp.updated_at) or _discounted(stamp.updated_by, own):
+            return stamp
+        moved = True
+        return dataclasses.replace(stamp, updated_at=None if past(stamp.created_at) else stamp.created_at)
+
+    def named(time: str | None) -> str | None:
+        nonlocal moved
+        if not past(time):
+            return time
+        moved = True
+        return None
+
+    then = dataclasses.replace(
+        device,
+        own=stood(device.own),
+        platform_name_at=named(device.platform_name_at),
+        manufacturer_name_at=named(device.manufacturer_name_at),
+        interfaces=dataclasses.replace(
+            device.interfaces, items=tuple((node, stood(stamp)) for node, stamp in device.interfaces.items)
+        ),
+        addresses=dataclasses.replace(
+            device.addresses, items=tuple((on, node, stood(stamp)) for on, node, stamp in device.addresses.items)
+        ),
+    )
+    joined = []
+    for cable in (cable for cable in cables if cable.device == device.id):
+        ends = tuple(
+            dataclasses.replace(end, name_at=named(end.name_at), device_name_at=named(end.device_name_at))
+            for end in cable.ends.items
+        )
+        joined.append(
+            dataclasses.replace(cable, stamp=stood(cable.stamp), ends=dataclasses.replace(cable.ends, items=ends))
+        )
+    return then, tuple(joined), moved
+
+
 def chosen(device: Stamped, artifact: str) -> Generated | None:
     """The device's artifact whose id is `artifact`, as the stamps read listed it; None where it listed none."""
     return next((generated for generated in device.artifacts.items if generated.id == artifact), None)
 
 
-def floor(devices: Sequence[Stamped], selected: Mapping[str, str], generated_since: str | None) -> str | None:
+def regenerated(devices: Sequence[Stamped], selected: Mapping[str, str], at: str) -> tuple[str, ...]:
+    """The ids of the artifacts `selected` whose checksum is stamped later than `at`: generated again since the time
+    read, so that the stamp is not that of the configuration read."""
+    found = (chosen(device, selected[device.id]) for device in devices if device.id in selected)
+    return tuple(a.id for a in found if a is not None and a.checksum_at is not None and times.later(a.checksum_at, at))
+
+
+def floor(
+    devices: Sequence[Stamped],
+    selected: Mapping[str, str],
+    generated_since: str | None,
+    *,
+    at: str,
+    generations: Mapping[str, str | None],
+) -> str | None:
     """The earliest time an event can make one of the devices `judge` judges stale: the later of the earliest checksum
     stamp among them and `generated_since`, where it is given, since each is judged from the later of its own checksum
     stamp and `generated_since` and is stale only where its intent was written strictly later (P3-50), so the branch's
-    events are read down to it. None where none has a checksum stamp."""
-    stamps = [
-        artifact.checksum_at
-        for device in devices
-        if device.id in selected
-        and (artifact := chosen(device, selected[device.id])) is not None
-        and artifact.checksum_at is not None
-    ]
+    events are read down to it. An artifact of `regenerated` counts by its time in `generations`, less `LOGGED_S`, and
+    by `generated_since` alone where that is None. None where none has a checksum stamp, or none a time to judge by."""
+    stamps = []
+    for device in devices:
+        artifact = chosen(device, selected[device.id]) if device.id in selected else None
+        if artifact is None or artifact.checksum_at is None:
+            continue
+        if not times.later(artifact.checksum_at, at):
+            stamps.append(artifact.checksum_at)
+        elif (made := generations.get(artifact.id)) is not None:
+            stamps.append(times.shifted(made, -LOGGED_S))
+        elif generated_since is not None:
+            stamps.append(generated_since)
     lowest = min(stamps, key=times.parse, default=None)
     if lowest is not None and generated_since is not None and times.later(generated_since, lowest):
         return generated_since

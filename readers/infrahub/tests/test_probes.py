@@ -39,7 +39,7 @@ READER = Path(__file__).resolve().parents[1]
 KIND_FILE = READER / "schema" / "fylgja-probe.yml"
 BLUEPRINT = json.loads((READER.parents[1] / "formats" / "blueprint-1.schema.json").read_text())["$defs"]
 PROBED = json.loads(THREE_NODE_PROBED.read_text())
-T = "2026-11-09T10:00:00.000000+00:00"
+T = "2026-11-09T10:01:00.000000+00:00"
 
 
 def probing(*probes: Probe, count: int | None = None) -> FakeSource:

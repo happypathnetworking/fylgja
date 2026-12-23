@@ -29,6 +29,7 @@ from fylgja_infrahub.rows import (
     End,
     Event,
     Generated,
+    Generation,
     Group,
     Kind,
     Listing,
@@ -857,6 +858,25 @@ def test_an_event_answered_twice_as_the_log_grows_is_kept_once() -> None:
     assert incomplete(events, branch="b", at=None) is None
 
 
+def test_an_artifacts_last_generation_is_read_from_the_log() -> None:
+    node = {"occurred_at": "2026-11-09T10:59:59.000000+00:00", "checksum": "c1"}
+    served = Served(lambda request: page("InfrahubEvent", 4, [node]))
+    with opened(served) as conn:
+        found = conn.generation("main", ("main",), "a1", AT)
+    (asked,) = served.asked
+    assert asked.url.raw_path == b"/graphql/main"
+    assert (operation(asked), variables(asked)) == (
+        "Generation",
+        {"branches": ["main"], "artifacts": ["a1"], "until": AT},
+    )
+    assert found == Generation("2026-11-09T10:59:59.000000+00:00", "c1")
+
+
+def test_an_artifact_the_log_holds_no_generation_of_is_none() -> None:
+    with opened(Served(lambda request: page("InfrahubEvent", 0, []))) as conn:
+        assert conn.generation("main", ("main",), "a1", AT) is None
+
+
 def test_a_short_page_of_events_is_incomplete() -> None:
     served = Served(lambda request: page("InfrahubEvent", 3, [logged(0), logged(1)]))
     with opened(served) as conn:
@@ -891,6 +911,10 @@ UNTIMED: dict[str, tuple[Answer, Callable[[Infrahub], object]]] = {
     "an event's": (
         lambda request: page("InfrahubEvent", 1, [logged(0) | {"occurred_at": "yesterday"}]),
         lambda conn: conn.events("main", ("main",), BRANCHED, None),
+    ),
+    "a generation's": (
+        lambda request: page("InfrahubEvent", 1, [{"occurred_at": "yesterday", "checksum": "c1"}]),
+        lambda conn: conn.generation("main", ("main",), "a1", AT),
     ),
     "a branch's": (
         lambda request: httpx.Response(200, json=MAIN),

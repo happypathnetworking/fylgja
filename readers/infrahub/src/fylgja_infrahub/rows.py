@@ -232,6 +232,15 @@ class Event:
 
 
 @dataclass(frozen=True)
+class Generation:
+    """A generation of an artifact as a branch's log holds it: when it was logged, which is up to seconds after the
+    checksum was stamped, and the checksum it stored, None where the event answered none."""
+
+    occurred_at: str
+    checksum: str | None
+
+
+@dataclass(frozen=True)
 class Branch:
     """A branch: its name, and when it was made, `branched_from`."""
 
@@ -297,6 +306,11 @@ class Source(Protocol):
         down to the first that holds an event no later than `floor`, or every page where it is None. The log is read
         as it stands, with no time. Its `count` is how many events those pages should hold by their own `count` and
         `limit`; an event answered twice is kept once, since the log grows while it is paged."""
+        ...
+
+    def generation(self, branch: str, logs: Sequence[str], artifact: str, until: str) -> Generation | None:
+        """The last generation of the artifact whose id is `artifact` that the logs of the branches `logs`, read on
+        `branch`'s endpoint, hold no later than `until`; None where they hold none."""
         ...
 
     def branch(self, name: str) -> Branch:

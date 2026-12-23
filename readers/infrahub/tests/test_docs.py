@@ -104,17 +104,25 @@ def test_the_readme_states_the_supported_versions() -> None:
     assert named == set(SUPPORTED), "no other version in the section"
 
 
+def _held(heading: str) -> set[str]:
+    """The titles of the bullets, `- **…**`, under `heading` in the facts, one wrapped over two lines read as one."""
+    facts = "\n".join(_section((ROOT / "design" / "verified-facts.md").read_text(), heading))
+    return set(re.findall(r"^- \*\*(.+?)\*\*", re.sub(r"\n  (?!- )", " ", facts), re.M))
+
+
 def test_the_upgrade_table_names_bullets_the_facts_hold() -> None:
-    """Each bold title in the third column of the README's upgrade table is the title of a bullet, `- **…**`, under
-    "Infrahub 1.11.11" in the facts, a title wrapped over two lines read as one (ruling P3-40)."""
+    """Each bold title in the third column of the README's upgrade table is the title of a bullet in the facts, under
+    "Infrahub 1.11.11", or under the version a cell that begins `Under "Infrahub <version>":` names (ruling P3-40)."""
     section = _section((READER / "README.md").read_text(), UPGRADE_HEADING)
-    titles = [title for row in _rows(section, "The code") for title in re.findall(r"\*\*(.+?)\*\*", row[2])]
-    assert "What a stale rule can be built on" in titles, "the README's parse is blind"
-    facts = "\n".join(_section((ROOT / "design" / "verified-facts.md").read_text(), FACTS_HEADING))
-    joined = re.sub(r"\n  (?!- )", " ", facts)
-    held = set(re.findall(r"^- \*\*(.+?)\*\*", joined, re.M))
-    assert "Its version." in held, "the facts' parse is blind"
-    assert sorted(set(titles) - held) == []
+    cited: dict[str, set[str]] = {}
+    for row in _rows(section, "The code"):
+        other = re.match(r'Under "(Infrahub [0-9.]+)": ', row[2])
+        cited.setdefault(f"## {other[1]}" if other else FACTS_HEADING, set()).update(
+            re.findall(r"\*\*(.+?)\*\*", row[2])
+        )
+    assert "What a stale rule can be built on" in cited[FACTS_HEADING], "the README's parse is blind"
+    assert "Its version." in _held(FACTS_HEADING), "the facts' parse is blind"
+    assert {heading: sorted(titles - _held(heading)) for heading, titles in cited.items()} == {h: [] for h in cited}
 
 
 def test_mapping_md_names_every_blueprint_member() -> None:

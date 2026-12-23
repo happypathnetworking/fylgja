@@ -80,8 +80,18 @@ def after(s: str) -> str:
     with six and in `s`'s zone as it is written (`Z` stays `Z`, `+00:00` stays `+00:00`). A read pinned there meets
     the write `s` is the time of, which a read pinned at `s` itself does not wholly: it answers the write's values with
     the earlier stamps (design/verified-facts.md, "Infrahub 1.11.11")."""
+    return _moved(s, timedelta(microseconds=1))
+
+
+def shifted(s: str, seconds: int) -> str:
+    """The time `seconds` after `s`, before it where they are negative, written as `after` writes one."""
+    return _moved(s, timedelta(seconds=seconds))
+
+
+def _moved(s: str, by: timedelta) -> str:
+    """`s` cut to the six fractional digits Infrahub reads, moved `by`, written with six and in `s`'s own zone."""
     moment, fraction, zone = _read(s)
-    moment += timedelta(microseconds=int(fraction[:HONOURED].ljust(HONOURED, "0")) + 1)
+    moment += timedelta(microseconds=int(fraction[:HONOURED].ljust(HONOURED, "0"))) + by
     return (
         f"{moment.year:04d}-{moment.month:02d}-{moment.day:02d}T{moment.hour:02d}:{moment.minute:02d}:"
         f"{moment.second:02d}.{moment.microsecond:06d}{zone}"

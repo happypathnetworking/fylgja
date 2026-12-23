@@ -25,7 +25,7 @@ from fylgja_infrahub.read import Result, read
 from fylgja_infrahub.rows import RULE_INCOMPLETE, Artifact, Connector, Content
 
 BRANCH = "main"
-AT = "2026-11-09T10:00:00.000000+00:00"
+AT = "2026-11-09T10:01:00.000000+00:00"
 CONFIGS = {device["name"]: device["config"] for device in json.loads(THREE_NODE.read_text())["network"]["devices"]}
 L12 = "n1:ethernet-1/1|n2:ethernet-1/1"
 

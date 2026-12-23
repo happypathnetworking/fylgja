@@ -102,6 +102,25 @@ gives both times and the remedy: regenerate it, or read with a `generated_since`
 regeneration is known to have completed, since a regeneration that stores the same bytes moves no
 checksum stamp. A stale configuration stays stale until someone asks.
 
+**A read of `main` at a time already past** meets the values as they were and the stamps as they
+are, so a stamp later than the time read is a later write's and is not judged by
+([D-139](../../design/decisions.md#d-139); "Infrahub 1.12.5", **A pin on `main` between an edit and
+its regeneration** and **When a configuration on `main` was generated, by the log**):
+
+- An artifact whose checksum is stamped later was generated again since. When the configuration read
+  was generated is the `occurred_at` of the last `infrahub.artifact.created` or
+  `infrahub.artifact.updated` of it no later than the time read, one request an artifact, where the
+  checksum it names is the one read. Where the log holds none, the device is refused, unless a
+  `generated_since` is given.
+- A node stamped later counts by its `created_at`, and a `name` stamped later by nothing: their
+  writes before the time read are in the log, an address's creation alone logging none. Where the
+  log does not reach back to the generation, the device is refused.
+- The log dates a write up to seconds after its stamp, 2.46 s at most as read, and the rule allows
+  5 s: an edit less than 5 s before a generation dated by the log refuses the device, and so does
+  one logged less than 5 s after the time read, where a stamp has moved since.
+
+A branch but `main` answered its own stamps as they stood at a past time.
+
 **`head`** answers the first instant after the branch's latest write, for a caller that wants the
 branch as it stands: `times.after` of the latest of every stamp above read with no time (the
 devices', their platforms' and manufacturers' and their names', interfaces', addresses', cables',

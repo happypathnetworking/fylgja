@@ -1,0 +1,22 @@
+# The last generation of an artifact that the branches' logs hold, no later than a time: when it was logged, and the
+# checksum it stored. On main a checksum's stamp answers as it is now whatever time is read, so for a time before the
+# artifact's last generation only the log says when the configuration read was generated (design/verified-facts.md,
+# "Infrahub 1.12.5", "When a configuration on `main` was generated, by the log").
+query Generation($branches: [String!]!, $artifacts: [String!]!, $until: DateTime!) {
+  InfrahubEvent(
+    branches: $branches
+    primary_node__ids: $artifacts
+    event_type: ["infrahub.artifact.created", "infrahub.artifact.updated"]
+    until: $until
+    order: DESC
+    limit: 1
+  ) {
+    count
+    edges {
+      node {
+        occurred_at
+        ... on ArtifactEvent { checksum }
+      }
+    }
+  }
+}

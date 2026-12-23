@@ -7000,18 +7000,18 @@ bullets, with their logs. Each timing is one run unless a range or a count is gi
   the reader refused `n1` `artifact.stale` before (in 24.4 s) and wrote a blueprint with `n1`'s
   pre-edit configuration after (in 4.7 s). So the reader misreads so on both versions (#29).
 - **When a configuration on `main` was generated, by the log.** `n1`'s `description` edited and its
-  artifact regenerated, `POST /api/artifact/generate/<definition>?branch=main` with
-  `{"nodes": [<the artifact's id>]}`, four times: each logged `infrahub.node.updated` on the
-  artifact (`checksum` and `storage_id`) 0.08 to 1.58 s after the checksum's stamp and
+  artifact regenerated, `POST /api/artifact/generate/<definition>?branch=main` with `{"nodes":
+  [<the artifact's id>]}`, four times: each logged `infrahub.node.updated` on the artifact
+  (`checksum` and `storage_id`) 0.08 to 1.58 s after the checksum's stamp and
   `infrahub.artifact.updated`, its `checksum` the one stored, 0.09 to 1.58 s after it. The artifact
   read `Ready` with the new checksum 6.9, 7.8 and 10.0 s after three of the asks and 55.3 s after
-  the first, the instance started minutes before. At a pin after each of the first three, read when
-  all four were made, the artifact answered that generation's checksum with the last one's stamp,
-  and `InfrahubEvent(branches: ["main"], primary_node__ids: [<the artifact>], event_type:
-  ["infrahub.artifact.updated", "infrahub.artifact.created"], until: <the pin>, order: DESC,
-  limit: 1)` answered that generation's event, with the checksum answered at the pin. A
-  regeneration that stored the same bytes moved no stamp and had logged no event of the artifact
-  20 s on. *(2026-12-23)*
+  the first, the instance started minutes before; three more, later, after 4.7, 5.4 and 6.1 s. At a
+  pin after each of the first three, read when all four were made, the artifact answered that
+  generation's checksum with the last one's stamp, and `InfrahubEvent(branches: ["main"],
+  primary_node__ids: [<the artifact>], event_type: ["infrahub.artifact.updated",
+  "infrahub.artifact.created"], until: <the pin>, order: DESC, limit: 1)` answered that
+  generation's event, with the checksum answered at the pin. A regeneration that stored the same
+  bytes moved no stamp and had logged no event of the artifact 20 s on. *(2026-12-23)*
 - **An address on `main` edited after a pin.** Made, read at a pin 3 s after its create returned,
   then its `description` edited and read at the same pin again: the `description` as it stood,
   `updated_at` moved to the edit's, later than the pin, `updated_by` from `__system__` to the

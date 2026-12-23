@@ -11631,6 +11631,31 @@ once. *(2026-11-13)*
   - a cold download from PyPI: every sync above ran with uv's wheel cache warm.
   - the image on linux/arm64.
 
+## uv 0.13.13
+
+Read on 2026-12-23 on the development host, with Python 3.14.4, beside uv 0.12.23, in a worktree of
+the tree at `1.1.1` with every place that names uv moved. *(2026-12-23)*
+
+- **What 0.13 changed, from its release notes, 0.13.0 to 0.13.13.** Where no Python is requested or
+  found, it downloads 3.15 in place of 3.14: each environment the make targets, the wheel check and
+  the core's image make names its Python, and the root sets `python-downloads = "never"`. Source distributions are written by
+  another tar library, with other bytes possible: the project publishes wheels alone. No breaking
+  change named there touches a command the tree runs.
+- **The lock stands as it was.** `uv lock` under 0.13.13 resolved the workspace and left `uv.lock`
+  byte-identical. A pin moved in a scratch copy (`ruff` in the four `pyproject.toml`) was refused by
+  `uv sync --locked`, which now names the requirement that changed; `uv lock` then changed ruff's
+  lines and no other, and the lock kept `version = 1`, `revision = 5`.
+- **The environment is the same.** `make venv` with no venv and an empty cache, every package fetched
+  from PyPI, installed the same distributions at the same versions as 0.12.23's venv.
+- **The wheels are the same.** `make wheels` at one commit under 0.12.23, and twice under 0.13.13:
+  each of the four wheels held the same files, byte for byte, all three times. The wheel files
+  themselves differed in their hash each time, between two builds of 0.13.13 too.
+- **The images.** `make imagecheck` passed on the core's image built with 0.13.13 in its build stage,
+  and the development Nautobot's image built with it and held Golden Config 3.1.0.
+- **`infrahubctl`'s environment** by `uv venv` and `uv pip install` of `infrahub-sdk[ctl]==1.24.0`:
+  `infrahubctl version` answered Python 3.14.4 and SDK 1.24.0.
+- **Not read:** CI's `setup-uv` step with this version, before its first run.
+
 ## Docker Compose v5.6.0
 
 Read by the controller on 2026-11-10 with `docker compose config` over a scratch env file

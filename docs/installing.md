@@ -49,7 +49,7 @@ front of each.
 ## From a clone
 
 Where a version is not on PyPI yet, or you want the tree as it is, build the wheels from a clone.
-You need Python 3.14, git, GNU make, uv 0.12.23 and the network: the build fetches its tools.
+You need Python 3.14, git, GNU make, uv 0.13.13 and the network: the build fetches its tools.
 Another uv is refused. `make wheels` builds the four published wheels into `dist/`, at the version
 in the file `VERSION`, with the `python3` on the `PATH`, which must be Python 3.14. The shell finds
 each wheel by its name, since neither uv nor pip expands a pattern.

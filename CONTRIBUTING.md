@@ -35,7 +35,7 @@ and what it left. The core's drivers are local containerlab, for development, an
 
 ## Setting up
 
-You need Python 3.14 and uv 0.12.23, installed by uv's own installer or the distribution's package.
+You need Python 3.14 and uv 0.13.13, installed by uv's own installer or the distribution's package.
 The system's Python is never installed for you.
 
 ```sh
@@ -257,7 +257,7 @@ hardening change is described by what changes, and a vulnerability goes the way
 | Tool | Version | Notes |
 |---|---|---|
 | Python | 3.14 | [D-001](design/decisions.md#d-001) |
-| uv | 0.12.23 | Makes every Python environment the tree makes, in place of pip and `python -m venv` ([D-108](design/decisions.md#d-108)): `core/.venv`, the image's build stage, the wheel check's builds and empty environments and `infrahubctl`'s own; the root `pyproject.toml` requires exactly this version. Install exactly 0.12.23, by uv's own installer or the distribution's package, pinned to it; another uv is refused by `make venv` ("Required uv version `==0.12.23` does not match the running version") and by `make wheelcheck` in one line naming both, and with no uv on the PATH `make venv` is the shell's `uv: not found`, exit 127 |
+| uv | 0.13.13 | Makes every Python environment the tree makes, in place of pip and `python -m venv` ([D-108](design/decisions.md#d-108)): `core/.venv`, the image's build stage, the wheel check's builds and empty environments and `infrahubctl`'s own; the root `pyproject.toml` requires exactly this version. Install exactly 0.13.13, by uv's own installer or the distribution's package, pinned to it; another uv is refused by `make venv` ("Required uv version `==0.13.13` does not match the running version") and by `make wheelcheck` in one line naming both, and with no uv on the PATH `make venv` is the shell's `uv: not found`, exit 127 |
 | httpx, jsonschema, referencing, PyYAML | `>=0.27.0,<1`, `>=4.18.0,<5`, `>=0.28.4,<1`, `>=6.0.3,<7`; in the `server` extra 0.29.0, 4.26.0, 0.37.0, 6.0.4 | The base install, the model and the client ([D-084](design/decisions.md#d-084)): the formats' validation, the packages' YAML and the client's HTTP; the server's readiness wait and push use the same httpx ([D-039](design/decisions.md#d-039)) |
 | Starlette, uvicorn | 1.10.0, 0.56.0 | The `server` extra: the server's ASGI application and the process that serves it ([D-025](design/decisions.md#d-025)) |
 | pygnmi, grpcio, protobuf | 0.8.15, 1.86.0, 7.36.2 | The `server` extra: verify's gNMI reader ([D-052](design/decisions.md#d-052)) |
@@ -281,8 +281,8 @@ least two weeks old when it was chosen. `make venv` syncs
 the core, the reader, the NetBox reader and the Nautobot reader, each editable with every
 extra, the versions every tier runs on. A pin is moved in its `pyproject.toml` and the lock made
 again by `uv lock`, in one commit. uv's own version is written in the root
-`pyproject.toml`'s `required-version`, the `Dockerfile`'s image tag and, with the tag, its digest, `nautobot/dev/Dockerfile`'s digest, CI's `version`,
-`README.md`, `AGENTS.md`, this file and the `Dockerfile`'s comment, and moves in all of them together. The lock's other versions are the ones PyPI held the day it
+`pyproject.toml`'s `required-version`, the `Dockerfile`'s image tag and, with the tag, its digest, the same two in `nautobot/dev/Dockerfile`, CI's `version`
+and the publish workflow's, `docs/installing.md`, `AGENTS.md`, this file and both `Dockerfile`s' comments, and moves in all of them together. The lock's other versions are the ones PyPI held the day it
 was made, as an install's are: the two-week rule binds the pins. A venv inside the tree carries
 a `.gitignore` of `*`.
 

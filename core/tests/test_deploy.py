@@ -23,7 +23,7 @@ CORE_POD = {"app.kubernetes.io/name": "fylgja-core"}
 GATEWAY_POD = {"app.kubernetes.io/name": "versity"}
 CLUSTER_SCOPED = {"Namespace", "ClusterRole", "ClusterRoleBinding"}
 SUBJECT = {"kind": "ServiceAccount", "name": "fylgja-core", "namespace": NAMESPACE}
-GATEWAY_IMAGE = "ghcr.io/versity/versitygw:v1.10.0"
+GATEWAY_IMAGE = "ghcr.io/versity/versitygw:v1.12.0"
 
 # The core container's literal environment, and no other: what is the same at every site.
 CORE_ENV = {

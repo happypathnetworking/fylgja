@@ -265,12 +265,12 @@ hardening change is described by what changes, and a vulnerability goes the way
 | pytest, ruff, mypy, types-PyYAML | 9.2.0, 0.17.6, 2.4.1, 6.0.12.20261206 | mypy in strict mode (Constitution I), with PyYAML's types |
 | rfc8785 | 0.1.4 | Tests only: an independent RFC 8785 implementation that the blueprint id is checked against |
 | openssl | the host's (3.5.5) | Tests only: the pure tier's TLS tests make a self-signed certificate and key with it (`core/tests/tls.py`); without it they are skipped, and fail when `CI` is set |
-| containerlab, Docker | 0.81.0, 29.8.1 | The local driver and the live tier. containerlab is pinned to the version clabernetes 0.10.1 embeds, so the kinds behave alike on both drivers |
-| Versity S3 Gateway | v1.10.0 | The object store's live test, and development's endpoint ([D-061](design/decisions.md#d-061)) |
+| containerlab, Docker | 0.81.0, 29.10.1 | The local driver and the live tier. containerlab is pinned to the version clabernetes 0.10.1 embeds, so the kinds behave alike on both drivers |
+| Versity S3 Gateway | v1.12.0 | The object store's live test, and development's endpoint ([D-061](design/decisions.md#d-061)) |
 | clabernetes, k3s | 0.10.1, v1.37.1+k3s1 | The clabernetes driver's development ([D-060](design/decisions.md#d-060)) |
 | crane | 0.22.1 | Pushes the core's image to the cluster's private registry from a tarball Docker saved ([Running the core on a cluster](#running-the-core-on-a-cluster)) |
-| kubectl | 1.37.2, its kustomize v5.8.1 | Builds the core's kustomize base under `deploy/` and applies a site's overlay ([Running the core on a cluster](#running-the-core-on-a-cluster)) |
-| Infrahub, Docker Compose | 1.12.5, v5.6.0 | The development Infrahub (`make infrahub-up`): Infrahub's published Compose file for its version, fetched into `local/infrahub/` and never vendored, run by Docker's Compose plugin ([D-083](design/decisions.md#d-083)) |
+| kubectl | 1.37.3, its kustomize v5.8.1 | Builds the core's kustomize base under `deploy/` and applies a site's overlay ([Running the core on a cluster](#running-the-core-on-a-cluster)) |
+| Infrahub, Docker Compose | 1.12.5, v5.8.1 | The development Infrahub (`make infrahub-up`): Infrahub's published Compose file for its version, fetched into `local/infrahub/` and never vendored, run by Docker's Compose plugin ([D-083](design/decisions.md#d-083)) |
 | infrahub-sdk\[ctl\] | 1.24.0 | `infrahubctl`, which loads the schema library into the development Infrahub (`make infrahub-register`), in a venv of its own under `local/infrahub/` so that the SDK meets nothing else; no code of the tree imports it ([D-083](design/decisions.md#d-083)) |
 | NetBox, netbox-docker, netbox-branching | 4.7.6, 5.1.2, 1.2.4 | The development NetBox (`make netbox-up`): netbox-docker's release for its version, fetched into `local/netbox/` and never vendored, its image with one layer adding the branching plugin, built from `netbox/dev/`, run by Docker's Compose plugin ([D-096](design/decisions.md#d-096)) |
 | Nautobot, Golden Config, Postgres, Redis | 3.2.11, 3.1.0, 17.11, 7.4.12 | The development Nautobot (`make nautobot-up`): Network to Code's image for Nautobot's version on Python 3.14, with one layer adding Golden Config by uv, built from `nautobot/dev/` and never pulled, beside Postgres, Redis, a worker and a service that serves the templates' repository, run by Docker's Compose plugin ([D-119](design/decisions.md#d-119)). Each is a release at least two weeks old when it was chosen: Postgres and Redis by the digest of the index Docker Hub held, the day it was read (`nautobot/dev/compose.yml` names each) |
@@ -407,7 +407,7 @@ core/.venv/bin/fylgja-nautobot read --scope tag:fylgja --reader nautobot/seed/re
 - the SR Linux image (`ghcr.io/nokia/srlinux:24.7.1`, public);
 - the cEOS image (`ceos:4.32.0.2F`), imported from Arista's account-gated download and never
   pulled;
-- the Versity S3 Gateway image (`ghcr.io/versity/versitygw:v1.10.0`, public), pulled on first
+- the Versity S3 Gateway image (`ghcr.io/versity/versitygw:v1.12.0`, public), pulled on first
   use.
 
 On Ubuntu, SR Linux's `rsyslogd` needs an AppArmor widening ([verified-facts.md](design/verified-facts.md)).

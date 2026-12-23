@@ -89,7 +89,7 @@ for people too.
 The client and the readers need nothing of the host but Python. The server's driver for one host,
 `containerlab`, runs the twin's nodes as containers, and needs these of the host:
 
-- containerlab 0.81.0 and Docker 29.8.1, the versions the server is tested on.
+- containerlab 0.81.0 and Docker 29.10.1, the versions the server is tested on.
 - The user that runs the server in the groups `docker` and `clab_admins`, in a login begun after
   the user was added to them. A group added reaches no process that began before it.
 - The images of the nodes. The SR Linux image is public. Pull it before the first twin, since a

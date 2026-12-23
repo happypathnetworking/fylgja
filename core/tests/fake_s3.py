@@ -1,7 +1,7 @@
 """A fake S3 endpoint for the pure tier: one bucket, the conditions enforced, every
 request's signature checked (D-061).
 
-It answers as Versity S3 Gateway v1.10.0 was read to (`design/verified-facts.md`), and the
+It answers as Versity S3 Gateway v1.12.0 was read to (`design/verified-facts.md`), and the
 live tier holds its answers at the edges the store meets to the gateway's
 (`tests/live/test_object_store_live.py`). One bound is assumed, not read: a request whose
 `x-amz-date` is more than 900 s from `now()` is `403 RequestTimeTooSkewed` (the gateway was

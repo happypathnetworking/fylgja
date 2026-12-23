@@ -28,7 +28,7 @@ spec:
     spec:
       initContainers:
         - name: bucket
-          image: ghcr.io/versity/versitygw:v1.10.0
+          image: ghcr.io/versity/versitygw:v1.12.0
           command: ["mkdir", "-p", "/data/fylgja"]
           volumeMounts:
             - name: data
@@ -45,7 +45,7 @@ spec:
             runAsGroup: 10001
       containers:
         - name: versity
-          image: ghcr.io/versity/versitygw:v1.10.0
+          image: ghcr.io/versity/versitygw:v1.12.0
           args: ["posix", "/data"]
           env:
             - name: ROOT_ACCESS_KEY

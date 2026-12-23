@@ -12,7 +12,7 @@ and `kubectl apply -k local/deploy` applies a site's.
 | `namespace.yaml` | The namespace `fylgja`: the core, its Service and its store, and nothing else |
 | `rbac.yaml` | The service account `fylgja-core`; the ClusterRole `fylgja-core` and its binding; the Role `fylgja-core-lease` and its binding |
 | `core.yaml` | The Deployment `fylgja-core`, one replica under `Recreate` with one readiness probe, and its Service, a LoadBalancer on 443 |
-| `versity.yaml` | The store, Versity S3 Gateway v1.10.0: the StatefulSet `versity` over a `local-path` volume of 1 GiB, an init container that makes the bucket, its Service on 7070, and the NetworkPolicy that admits the core's pods alone ([D-061](../design/decisions.md#d-061)) |
+| `versity.yaml` | The store, Versity S3 Gateway v1.12.0: the StatefulSet `versity` over a `local-path` volume of 1 GiB, an init container that makes the bucket, its Service on 7070, and the NetworkPolicy that admits the core's pods alone ([D-061](../design/decisions.md#d-061)) |
 
 **What it is not.** It holds no Secret, no ConfigMap, no address and no value, and names the
 core's image with no registry and no tag, so applied alone its pods cannot start: they name

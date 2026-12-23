@@ -41,7 +41,7 @@ UNVERIFIED = Finding(
     rule="nautobot.version.unverified",
     severity="warning",
     object="3.2.9/3.0.8",
-    message="Nautobot is version 3.2.9 with Golden Config 3.0.8, and this reader is verified on 3.2.8 alone.",
+    message="Nautobot is version 3.2.9 with Golden Config 3.0.8, and this reader is verified on two pairs alone.",
 )
 OBSERVED = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$")
 LATER = Change("change-2", "2026-11-19T21:00:07.000001Z")

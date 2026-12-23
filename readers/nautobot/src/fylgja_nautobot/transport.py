@@ -82,9 +82,10 @@ from fylgja_nautobot.rows import (
 # Rule ids. Callers and tests match on them (rules.md).
 RULE_UNVERIFIED = "nautobot.version.unverified"
 
-SUPPORTED: tuple[tuple[str, str], ...] = (("3.2.8", "3.0.8"),)
+SUPPORTED: tuple[tuple[str, str], ...] = (("3.2.8", "3.0.8"), ("3.2.11", "3.1.0"))
 """The pairs of Nautobot's version and Golden Config's the reader passed its contract tier on, Nautobot's first
-(design/verified-facts.md, "Nautobot 3.2.8 with Golden Config 3.0.8")."""
+(design/verified-facts.md, "Nautobot 3.2.8 with Golden Config 3.0.8" and "Nautobot 3.2.11 with Golden Config
+3.1.0")."""
 
 PAGE = 100
 """How many rows one request of a list asks for: Nautobot answered a page of 100 whole (design/verified-facts.md)."""

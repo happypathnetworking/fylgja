@@ -6,9 +6,8 @@ dates it.
 
 ## 1.1.1 - unreleased
 
-The Infrahub and NetBox readers verified on newer versions of their sources. The four distributions
-are released at 1.1.1 together, and each reader requires the core at 1.1.1 or a later version below
-2.
+The three readers verified on newer versions of their sources. The four distributions are released
+at 1.1.1 together, and each reader requires the core at 1.1.1 or a later version below 2.
 
 - **The Infrahub reader is verified on Infrahub 1.12.5.** Its contract tier passed on 1.12.5, and
   each fact of Infrahub its code leans on was read again there and none changed the code, so
@@ -20,6 +19,10 @@ are released at 1.1.1 together, and each reader requires the core at 1.1.1 or a 
   passed on the pair, and each fact of NetBox its code leans on was read again there and none
   changed the code, so `SUPPORTED` names both pairs and a read of this one no longer carries
   `netbox.version.unverified`.
+- **The Nautobot reader is verified on Nautobot 3.2.11 with Golden Config 3.1.0.** Its contract tier
+  passed on the pair, and each fact of Nautobot its code leans on was read again there and none
+  changed the code, so `SUPPORTED` names both pairs and a read of this one no longer carries
+  `nautobot.version.unverified`.
 
 ### Known limits
 
@@ -64,6 +67,12 @@ distributions. Each line that ends ([more]) is one question of
   web instances, each with its own clone of a template repository, two writers at once, a changelog
   that prunes rows, a template repository behind credentials, and the stored members of a
   dynamic-set or a static group, which the reader warns of as unchecked, are unread. ([more][oq])
+- Nautobot writes no changelog row for a relationship's association made or deleted, or for an
+  account joining or leaving a user group, and the Nautobot reader knows an edit by its row. Where a
+  template renders a device's associations, or the reader's account views what it renders by a
+  group's grant, such an edit made while a read runs can give a blueprint of two states with no
+  finding; the next read is of one
+  ([#32](https://github.com/happypathnetworking/fylgja/issues/32)).
 - No rule of verify reads an address. A step that gives a port an address is shown pushed, not shown
   in force. ([more][oq])
 - A mark made through one core and planned through another is unread: the source reads a mark's

@@ -41,8 +41,8 @@ services:
       disable: true
     entrypoint: ["nautobot-server", "celery", "worker"]
   db:
-    # postgres:17.10-alpine: the index's digest, read 2026-11-19, its images built 2026-07-07 and the tag pushed 2026-07-08.
-    image: postgres:17.10-alpine@sha256:742f40ea20b9ff2ff31db5458d127452988a2164df9e17441e191f3b72252193
+    # postgres:17.11-alpine: the index's digest, read 2026-12-22, its images built 2026-11-05 and the tag pushed 2026-11-11.
+    image: postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
     environment:
       POSTGRES_DB: nautobot
       POSTGRES_USER: nautobot
@@ -50,8 +50,8 @@ services:
     volumes:
       - "db:/var/lib/postgresql/data"
   redis:
-    # redis:7.4.11-alpine: the index's digest, read 2026-11-19, its images built 2026-10-21 and the tag pushed 2026-10-26.
-    image: redis:7.4.11-alpine@sha256:d9436322172a5b482c187bf1f363d3c4fea086fcca6b9c8a94de8f0f39ed3193
+    # redis:7.4.12-alpine: the index's digest, read 2026-12-22, its images built 2026-11-09 and the tag pushed 2026-11-12.
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
   git:
     # python:3.14.9-slim, Python 3.14.9 on Debian trixie: the index's digest, read 2026-11-06, the index built
     # 2026-10-21 (the root Dockerfile's).

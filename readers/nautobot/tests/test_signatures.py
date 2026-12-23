@@ -200,7 +200,7 @@ def test_each_call_has_plan_0s_signature() -> None:
     ]
     assert callable(Nautobot.close)
     assert callable(Nautobot.__enter__)
-    assert SUPPORTED == (("3.2.8", "3.0.8"),)
+    assert SUPPORTED == (("3.2.8", "3.0.8"), ("3.2.11", "3.1.0"))
 
 
 def test_a_source_has_the_calls_the_read_makes_so_far() -> None:

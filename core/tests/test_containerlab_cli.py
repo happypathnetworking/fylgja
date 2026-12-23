@@ -65,12 +65,20 @@ def gone_within(pid: int, seconds: float) -> bool:
     while time.monotonic() < deadline:
         try:
             stat = Path(f"/proc/{pid}/stat").read_text()
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):  # the second where it ended between the open and the read
             return True
         if stat.rpartition(")")[2].split()[0] == "Z":
             return True
         time.sleep(0.02)
     return False
+
+
+def test_a_process_that_ends_as_its_stat_is_read_is_gone(monkeypatch: pytest.MonkeyPatch) -> None:
+    def ended(path: Path) -> str:
+        raise ProcessLookupError(3, "No such process")
+
+    monkeypatch.setattr(Path, "read_text", ended)
+    assert gone_within(1, 1.0)
 
 
 def test_a_hanging_commands_children_are_killed_with_it(tmp_path: Path) -> None:

@@ -338,6 +338,7 @@ def _stale(
         logged = conn.generation(branch, stale.logs(branch), artifact, at)
         held_then = logged is not None and logged.checksum is not None and logged.checksum == checksums.get(artifact)
         generations[artifact] = logged.occurred_at if logged is not None and held_then else None
+    now = conn.answered_at  # before the events are read, which hold all that was readable by then
     lowest = stale.floor(stamped.items, selected, generated_since, at=at, generations=generations)
     history: tuple[Event, ...] = ()
     if lowest is not None:
@@ -358,6 +359,7 @@ def _stale(
         at=at,
         generated_since=generated_since,
         generations=generations,
+        now=now,
     )
     return [*unlisted, *found]
 

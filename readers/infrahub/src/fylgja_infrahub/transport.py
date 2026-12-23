@@ -27,6 +27,8 @@ import logging
 import re
 import time
 from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC
+from email.utils import parsedate_to_datetime
 from functools import cache
 from importlib import resources
 from pathlib import Path
@@ -158,6 +160,7 @@ class Infrahub:
         self._token = token
         self._sleep = sleep
         self.version = ""
+        self.answered_at: str | None = None
         self.unverified = None
 
     def __repr__(self) -> str:
@@ -423,7 +426,9 @@ class Infrahub:
         body: object | None,
     ) -> httpx.Response:
         try:
-            return self._http.request(method, path, params=params, json=body)
+            response = self._http.request(method, path, params=params, json=body)
+            self.answered_at = _date(response.headers.get("Date"))
+            return response
         except httpx.HTTPError as e:
             # Hidden before it is bound: the exception's text can hold the token, and a traceback can show its locals.
             said = self._hide(f"Infrahub at {self._url} was not reached: {type(e).__name__}: {e}")
@@ -694,6 +699,14 @@ def _generated(node: dict[str, Any]) -> Generated:
         _time(checksum if isinstance(checksum, dict) else None, "updated_at"),
         found if isinstance(found, str) and found else None,
     )
+
+
+def _date(value: str | None) -> str | None:
+    """A response's `Date`, in the layout Infrahub writes its times in; None where it is absent or no date."""
+    try:
+        return parsedate_to_datetime(value).astimezone(UTC).isoformat() if value else None
+    except ValueError:
+        return None
 
 
 def _generation(node: dict[str, Any]) -> Generation:

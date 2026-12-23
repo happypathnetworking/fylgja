@@ -42,8 +42,9 @@ since answers its value as it was then and the stamp of the later write. So a st
 nothing of that time, and is not judged by (D-139). The configuration's generation is then the log's last one of the
 artifact no later than the time read, where it stored the checksum read; the node's own is its `created_at`, which no
 write moves, and its writes before the time read are the log's. The log dates a write up to seconds after its stamp,
-so what lies within `LOGGED_S` of a time taken from it is counted against the configuration; and where the log does
-not hold what the rule needs of it, the device is refused.
+so what lies within `LOGGED_S` of a time taken from it is counted against the configuration; it answers a write only
+seconds after, so a time read less than `SETTLED_S` ago is not judged by it; and where the log does not hold what the
+rule needs of it, the device is refused.
 """
 
 from __future__ import annotations
@@ -86,6 +87,10 @@ LOGGED_S = 5
 """The seconds an event's `occurred_at` is taken to follow its write's stamp by, at most: 0.03 to 2.46 s was read for an
 edit and 0.05 to 1.71 s for a generation (design/verified-facts.md, "Infrahub 1.11.11", "Infrahub 1.12.5"). Too long a
 time refuses an edit whose regeneration was asked for at once and was quick; too short a one passes a stale read."""
+
+SETTLED_S = 10
+"""The seconds after a write by which the log is taken to answer its events: they were first readable 0.49 to 5.92 s
+after the write's answer, itself up to 2.46 s after its stamp (design/verified-facts.md, "Infrahub 1.11.11")."""
 
 CREATED = "infrahub.node.created"
 DELETED = "infrahub.node.deleted"
@@ -206,6 +211,7 @@ def judge(
     at: str,
     generated_since: str | None,
     generations: Mapping[str, str | None],
+    now: str | None,
 ) -> tuple[Finding, ...]:
     """`artifact.stale` for each device of `devices` whose intent was written later than its configuration was
     generated, `selected` naming by a device's id the id of the artifact the read chose for it; `artifact.unready` for
@@ -213,8 +219,9 @@ def judge(
     artifact the stamps read did not list. A device not selected is not judged. The workers' accounts are the makers
     of `groups`; one finding a device, in name order. `generations` holds, for each artifact of `regenerated`, when
     the log says the configuration read was generated, None where it does not say; a device is refused as stale too
-    where that is None and no `generated_since` is given, and where a stamp of its intent is later than `at` and
-    `events` does not reach back to the generation."""
+    where that is None and no `generated_since` is given; where a stamp of its intent is later than `at` and `events`
+    does not reach back to the generation; and where a stamp of either is, and `now`, Infrahub's clock before the events
+    were read, is not known to be `SETTLED_S` past `at`."""
     own = frozenset(group.created_by for group in groups if group.created_by is not None)
     kinds = _kinds(schema)
     ours = [event for event in events if _intent(event, kinds)]
@@ -251,7 +258,16 @@ def judge(
             )
             found.append(Finding(rule=RULE_STALE, severity="error", object=device.name, message=message))
             continue
-        then, joined, moved = _as_of(device, cables, own, at)
+        then, joined, moved = _as_of(device, cables, at)
+        if (moved or redone) and (now is None or times.later(times.shifted(at, SETTLED_S), now)):
+            message = (
+                f"Device {device.name}'s intent or its artifact {artifact.definition} on branch {branch} was written "
+                f"after the time read, {at}, and Infrahub's event log, which alone shows what was written before it, "
+                f"holds a write up to {SETTLED_S} s late, where Infrahub's clock read {now or 'nothing'}: read again "
+                f"{SETTLED_S} s after the time read, or at a later time."
+            )
+            found.append(Finding(rule=RULE_STALE, severity="error", object=device.name, message=message))
+            continue
         if moved and not any(times.parse(event.occurred_at) <= times.parse(base) for event in events):
             message = (
                 f"Device {device.name}'s intent on branch {branch} was written after the time read, {at}, and "
@@ -261,7 +277,7 @@ def judge(
             )
             found.append(Finding(rule=RULE_STALE, severity="error", object=device.name, message=message))
             continue
-        when, event = written(then, joined, ours, own, times.shifted(at, LOGGED_S) if moved else at)
+        when, event = written(then, joined, ours, own, times.shifted(at, LOGGED_S) if moved or redone else at)
         bound = times.shifted(base, -LOGGED_S) if redone and since is None else base
         if when is None or not times.later(when, bound):
             continue
@@ -292,12 +308,10 @@ def judge(
     return tuple(found)
 
 
-def _as_of(
-    device: Stamped, cables: Sequence[CableStamp], own: frozenset[str], at: str
-) -> tuple[Stamped, tuple[CableStamp, ...], bool]:
+def _as_of(device: Stamped, cables: Sequence[CableStamp], at: str) -> tuple[Stamped, tuple[CableStamp, ...], bool]:
     """`device` and its cables among `cables` with no stamp later than `at`, and whether one was: a node written since
     counts by its `created_at`, where that is no later, and a `name` written since by nothing, their writes before `at`
-    being the log's to show. A write of the workers' accounts `own` moves nothing the rule counts."""
+    being the log's to show. The workers' own restamp counts as one: it hides an operator's stamp as any write does."""
     limit = times.parse(at)
     moved = False
 
@@ -306,7 +320,7 @@ def _as_of(
 
     def stood(stamp: Stamp) -> Stamp:
         nonlocal moved
-        if not past(stamp.updated_at) or _discounted(stamp.updated_by, own):
+        if not past(stamp.updated_at):
             return stamp
         moved = True
         return dataclasses.replace(stamp, updated_at=None if past(stamp.created_at) else stamp.created_at)

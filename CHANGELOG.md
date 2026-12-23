@@ -20,8 +20,8 @@ and each reader requires the core at 1.1.1 or a later version below 2.
   rule took the stamps Infrahub answers for that time, which on `main` are those of the latest
   write: a configuration older than its intent could be read as fresh once it was regenerated, and
   a fresh one refused for an edit made after. It now takes the generation, and the edits made since,
-  from Infrahub's event log, and refuses the device where the log cannot say, which
-  `artifact.stale`'s message then states. A read at `head`, and a read of a branch but `main`, are
+  from Infrahub's event log, and refuses the device where the log cannot say, or may not yet hold
+  a write made just before that time, which `artifact.stale`'s message then states. A read at `head`, and a read of a branch but `main`, are
   judged as before ([#29](https://github.com/happypathnetworking/fylgja/issues/29)).
 - **The NetBox reader is verified on NetBox 4.7.6 with netbox-branching 1.2.4.** Its contract tier
   passed on the pair, and each fact of NetBox its code leans on was read again there and none

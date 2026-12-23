@@ -872,6 +872,23 @@ def test_an_artifacts_last_generation_is_read_from_the_log() -> None:
     assert found == Generation("2026-11-09T10:59:59.000000+00:00", "c1")
 
 
+@pytest.mark.parametrize(
+    ("date", "read"),
+    [("Mon, 09 Nov 2026 11:00:05 GMT", "2026-11-09T11:00:05+00:00"), ("yesterday", None), (None, None)],
+    ids=["a date", "no date", "absent"],
+)
+def test_when_infrahub_last_answered_is_read_by_its_own_clock(date: str | None, read: str | None) -> None:
+    def answer(request: httpx.Request) -> httpx.Response:
+        response = page("InfrahubEvent", 0, [])
+        if date is not None:
+            response.headers["Date"] = date
+        return response
+
+    with opened(Served(answer)) as conn:
+        conn.generation("main", ("main",), "a1", AT)
+        assert conn.answered_at == read
+
+
 def test_an_artifact_the_log_holds_no_generation_of_is_none() -> None:
     with opened(Served(lambda request: page("InfrahubEvent", 0, []))) as conn:
         assert conn.generation("main", ("main",), "a1", AT) is None

@@ -126,7 +126,7 @@ class FakeSource:
     `(name, branch, at)`, `at` None for a call that takes none; the events' `since` and `floor` are recorded in
     `events_asked` too, and the logs asked in `logs_asked`, every held event answered whichever logs are asked; an
     artifact's last logged generation is held by its id in `held_generations`, and each asked is recorded in
-    `generations_asked`. It
+    `generations_asked`; Infrahub's clock reads `answered_at`, by default long after every time read. It
     holds no probe, and no probe's stamp, unless `held_probes` and `held_probe_stamps` give
     them. Content is held by storage id, and an id it does not hold is a test's mistake, a `KeyError`. `close` records
     that it was called, as the command closes the connection `connect` answered."""
@@ -167,6 +167,7 @@ class FakeSource:
         self.events_asked: list[tuple[str, str | None]] = []
         self.logs_asked: list[tuple[str, ...]] = []
         self.generations_asked: list[tuple[tuple[str, ...], str, str]] = []
+        self.answered_at: str | None = "2026-11-09T12:00:00+00:00"
         self.closed = False
 
     def close(self) -> None:

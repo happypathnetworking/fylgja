@@ -268,10 +268,12 @@ class Source(Protocol):
     """Every call the read makes of Infrahub. `version` is Infrahub's own, and `unverified` the warning every result
     carries where that version is not one the reader was verified on, None where it is. A call given `at` reads the
     branch at that time, sent as given; `at` None sends no time and reads the branch as it stands. A time a row holds
-    is one Infrahub answered, and reads as a time (times.parse)."""
+    is one Infrahub answered, and reads as a time (times.parse). `answered_at` is when Infrahub answered the last call,
+    by its own clock, to the second below; None where the answer did not say."""
 
     version: str
     unverified: Finding | None
+    answered_at: str | None
 
     def schema(self, branch: str) -> Schema:
         """The branch's schema."""

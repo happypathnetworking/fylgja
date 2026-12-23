@@ -707,7 +707,7 @@ def test_the_findings_are_one_a_device_sorted_by_name() -> None:
         {"device-n1": "artifact-n1", "device-n3": "artifact-n3", "device-n2": "artifact-n2"},
         branch="main",
         at=AT,
-        generations={}, generated_since=None,
+        now=None, generations={}, generated_since=None,
     )
     assert [(f.rule, f.object) for f in found] == [(RULE_STALE, "n1"), (RULE_STALE, "n3")]
     assert "2026-11-09T10:00:09.000000+00:00" in found[0].message, "the latest write, its stamp over the event"
@@ -1140,3 +1140,59 @@ def test_a_log_that_does_not_reach_the_generation_is_refused_where_a_stamp_has_m
     result = ran(source)
     assert errors(result) == [(RULE_STALE, "n1")]
     assert "does not reach" in result.findings[0].message
+
+
+NEAR = "2026-11-09T10:01:01.000000+00:00"
+"""A second after the time read, when the log dates an edit made a second before it."""
+
+
+@pytest.mark.parametrize("account", [ADMIN, OWN], ids=["an operator", "the task workers"])
+def test_an_edit_logged_just_after_the_time_read_counts_whoever_wrote_the_node_since(account: str) -> None:
+    """A regeneration that joins the device to a query group has the task workers restamp it, which hides an edit's
+    stamp as an operator's later write does."""
+    source = three_node()
+    regenerated(source, "n1")
+    own(source, "n1", stamp(SINCE, account, T0))
+    logged(source, event(NEAR, attributes=("description",)), event(BEFORE, primary="other"))
+    assert stale_of(ran(source)) == ["n1"]
+
+
+def test_a_removal_logged_just_after_the_time_read_counts_where_the_device_was_regenerated_since() -> None:
+    """A cable's ends taken off show in the log alone, so no stamp of the intent has moved."""
+    source = three_node()
+    regenerated(source, "n1")
+    port = "port-n1-ethernet-1/1"
+    removed = event(
+        NEAR, kind="DcimCable", primary="cable-x", relationships=(("connected_endpoints", port),), related=(port,)
+    )
+    logged(source, removed, event(BEFORE, primary="other"))
+    assert stale_of(ran(source)) == ["n1"]
+
+
+def test_a_log_that_does_not_reach_the_generation_is_refused_after_the_task_workers_restamp_too() -> None:
+    source = three_node()
+    own(source, "n1", stamp(SINCE, OWN, T0))
+    logged(source, event(SINCE, primary="other"))
+    result = ran(source)
+    assert stale_of(result) == ["n1"]
+    assert "does not reach" in result.findings[0].message
+
+
+@pytest.mark.parametrize("clock", ["2026-11-09T10:01:09+00:00", None], ids=["too soon", "no clock"])
+def test_a_stamp_moved_within_seconds_of_the_time_read_is_refused_until_the_log_is_whole(clock: str | None) -> None:
+    """An edit before the time read may not be in the log yet, and a later edit's stamp hides its own."""
+    source = three_node()
+    own(source, "n1", stamp(NEAR))
+    logged(source, event(BEFORE, primary="other"))
+    source.answered_at = clock
+    result = ran(source)
+    assert stale_of(result) == ["n1"]
+    assert "10 s" in result.findings[0].message
+    source.answered_at = "2026-11-09T10:01:10+00:00"
+    assert ran(source).findings == ()
+
+
+def test_a_read_no_stamp_has_moved_since_needs_no_clock() -> None:
+    source = three_node()
+    source.answered_at = None
+    assert ran(source).findings == ()

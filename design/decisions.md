@@ -2452,11 +2452,17 @@ stamp is later:
 - **What is near counts against the configuration.** An event was logged up to 2.46 s after its
   write's stamp, and the rule allows 5 s: an edit in the 5 s before a generation the log dates, or
   logged in the 5 s after the time read, refuses the device.
+- **What the log may not yet hold is refused.** A write's events were first readable up to 5.92 s
+  after its answer, so where a stamp has moved since a time read less than 10 s ago, the device is
+  refused until they have passed, told by the `Date` of Infrahub's own answers, since the reader's
+  clock may differ. The task workers' restamp counts as a stamp moved: it hides an operator's.
 - **What the log cannot say is refused**, as `artifact.stale`, the message saying which: no
   generation of the configuration read, or a log that does not reach back to the generation.
 
 #### Consequences
 
+- A write made between `head` and the read it pins refuses the devices it touched until 10 s after
+  the time read.
 - A past read of `main` asks the log once more for each artifact regenerated since, and nothing more
   at `head`.
 - A past read of `main` from before the log's oldest event is refused once its stamps have moved:

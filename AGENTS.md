@@ -58,5 +58,5 @@ reference the Infrahub reader and the example were written against.
 
 ## Build and test
 
-`make venv` (it needs uv 0.12.23), then `make lint` (ruff, mypy strict) and `make test` (the
+`make venv` (it needs uv 0.13.13), then `make lint` (ruff, mypy strict) and `make test` (the
 pure tier, no infrastructure).

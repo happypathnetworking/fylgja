@@ -7,8 +7,8 @@ FROM networktocode/nautobot:${NAUTOBOT_VERSION}-py${NAUTOBOT_PYTHON}
 ARG NAUTOBOT_VERSION
 ARG GOLDEN_CONFIG_VERSION
 
-# uv 0.12.23, from Astral's image: the index's digest, read 2026-11-15, the image built 2026-10-03.
-COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /usr/local/bin/uv
+# uv 0.13.13, from Astral's image: the index's digest, read 2026-12-23, the image built 2026-12-04.
+COPY --from=ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af /uv /usr/local/bin/uv
 
 USER root
 RUN uv pip install --no-cache --python /usr/local/bin/python nautobot==${NAUTOBOT_VERSION} nautobot-golden-config==${GOLDEN_CONFIG_VERSION}

@@ -262,7 +262,7 @@ hardening change is described by what changes, and a vulnerability goes the way
 | Starlette, uvicorn | 1.10.0, 0.56.0 | The `server` extra: the server's ASGI application and the process that serves it ([D-025](design/decisions.md#d-025)) |
 | pygnmi, grpcio, protobuf | 0.8.15, 1.86.0, 7.36.2 | The `server` extra: verify's gNMI reader ([D-052](design/decisions.md#d-052)) |
 | lightkube, lightkube-models, httpx2, msgspec | 1.0.2, 1.37.0.8, 2.18.1, 0.23.0 | The `server` extra: the clabernetes driver's Kubernetes calls ([D-064](design/decisions.md#d-064)) |
-| pytest, ruff, mypy | 9.2.0, 0.17.3, 2.4.0 | mypy in strict mode (Constitution I) |
+| pytest, ruff, mypy, types-PyYAML | 9.2.0, 0.17.6, 2.4.1, 6.0.12.20261206 | mypy in strict mode (Constitution I), with PyYAML's types |
 | rfc8785 | 0.1.4 | Tests only: an independent RFC 8785 implementation that the blueprint id is checked against |
 | openssl | the host's (3.5.5) | Tests only: the pure tier's TLS tests make a self-signed certificate and key with it (`core/tests/tls.py`); without it they are skipped, and fail when `CI` is set |
 | containerlab, Docker | 0.81.0, 29.8.1 | The local driver and the live tier. containerlab is pinned to the version clabernetes 0.10.1 embeds, so the kinds behave alike on both drivers |

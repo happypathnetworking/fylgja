@@ -14,7 +14,7 @@ import asyncio
 import json
 import logging
 import traceback
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Coroutine, Mapping
 from typing import Any
 
 import httpx2
@@ -344,6 +344,39 @@ def test_exec_keeps_the_tail_the_local_driver_keeps() -> None:
     for start in range(0, len(written), 7_000):
         tail.write(written[start:start + 7_000])
     assert tail.getvalue() == written[-65_536:]
+
+
+def test_a_watchs_error_event_that_names_neither_reason_nor_status_is_retried() -> None:
+    """An `ERROR` event is an `ApiError` of no response, whose Status is the event's own."""
+    assert kube.watch_retry(ApiError(status=Status(code=500, message="etcd")), 1).action is OnErrorAction.RETRY
+
+
+@pytest.mark.parametrize("call", [
+    lambda reach: reach.topology("fylgja-tw1", "tw1"),
+    lambda reach: reach.namespace("fylgja-tw1"),
+    lambda reach: reach.delete_pod("fylgja-tw1", "n1"),
+    lambda reach: reach.delete_namespace("fylgja-tw1"),
+], ids=["topology", "namespace", "delete_pod", "delete_namespace"])
+def test_a_404_with_no_status_document_is_a_failure_and_no_absent_object(
+    call: Callable[[kube.LightKube], Coroutine[Any, Any, object]],
+) -> None:
+    """The API server answers a path it does not serve, a kind whose CRD is not installed, with the text `404 page not
+    found`, which lightkube 1.0.2 raises as an `ApiError` of code 404 as it does an object that is not there."""
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(404, text="404 page not found\n")
+
+    async def ask() -> None:
+        reach = reaching(handler)
+        try:
+            await call(reach)
+        finally:
+            await reach.close()
+
+    with pytest.raises(kube.KubeFailed) as failed:
+        asyncio.run(ask())
+    assert failed.value.status == 404
+    assert "page not found" not in str(failed.value), "a body that is no Status is not quoted"
+    assert str(failed.value).endswith("404 Not Found")
 
 
 def test_a_watch_the_api_keeps_refusing_is_retried_after_a_pause_doubling_from_1_s_to_60_s() -> None:

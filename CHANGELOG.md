@@ -32,6 +32,9 @@ and each reader requires the core at 1.1.1 or a later version below 2.
   passed on the pair, and each fact of Nautobot its code leans on was read again there and none
   changed the code, so `SUPPORTED` names both pairs and a read of this one no longer carries
   `nautobot.version.unverified`.
+- **The `server` extra's pins move**: httpx 0.29.0, PyYAML 6.0.4, Starlette 1.10.0, uvicorn 0.56.0,
+  grpcio 1.86.0, lightkube 1.0.2, httpx2 2.18.1 and msgspec 0.23.0. The base install's ranges are
+  as they were.
 
 ### Known limits
 

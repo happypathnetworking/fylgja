@@ -64,19 +64,19 @@ EXTRA: dict[str, str] = {
 }
 # The extra `server`, each library at today's pin: the server's libraries and the base's four.
 SERVER: dict[str, str] = {
-    "grpcio": "1.84.0",
-    "httpx": "0.28.1",
-    "httpx2": "2.16.0",
+    "grpcio": "1.86.0",
+    "httpx": "0.29.0",
+    "httpx2": "2.18.1",
     "jsonschema": "4.26.0",
-    "lightkube": "1.0.1",
+    "lightkube": "1.0.2",
     "lightkube-models": "1.37.0.8",
-    "msgspec": "0.22.0",
+    "msgspec": "0.23.0",
     "protobuf": "7.36.2",
     "pygnmi": "0.8.15",
-    "PyYAML": "6.0.3",
+    "PyYAML": "6.0.4",
     "referencing": "0.37.0",
-    "starlette": "1.9.0",
-    "uvicorn": "0.54.0",
+    "starlette": "1.10.0",
+    "uvicorn": "0.56.0",
 }
 # The base's libraries by the top-level name their source imports.
 LIBRARIES = {"httpx", "jsonschema", "referencing", "yaml"}

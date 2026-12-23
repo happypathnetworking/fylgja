@@ -18,7 +18,7 @@ on the cluster (verified-facts.md, lightkube 1.0.1).
 
 `nodes` lists `core_v1.Node`, a cluster-scoped kind, with no namespace. `all_pods` lists
 `core_v1.Pod` with `namespace=ALL_NS`: lightkube's `list` takes a namespace, and `ALL_NS` (`"*"`) is
-the value its request builder reads as every namespace (`lightkube.core.generic_client`, 1.0.1),
+the value its request builder reads as every namespace (`lightkube.core.generic_client`, 1.0.2),
 the one the pod watch passes likewise. A pod's request is read from its spec as the scheduler sums
 it (`requests_of`), its own pod-level requests over its containers' where it sets them, and a
 quantity as Kubernetes writes it (`cpu`, `mib`). A pod or a node that will not read so is a
@@ -389,7 +389,7 @@ def _refusal(error: Exception) -> tuple[int | None, str | None, str | None] | No
     """The API's refusal `error` carries: its status code, its reason and, from a Status
     document, the API's message. None for a failure with no API status: the transport's, or a
     budget run out."""
-    if isinstance(error, ApiError):
+    if isinstance(error, ApiError) and _documented(error):
         return error.status.code, error.status.reason, error.status.message
     if isinstance(error, (httpx2.HTTPStatusError, WebSocketUpgradeError)):
         # A refusal with no Status document, and a refused WebSocket upgrade, whose body is never read.
@@ -565,5 +565,14 @@ def _named(namespace: str | None, name: str) -> str:
     return f"{namespace}/{name}" if namespace else name
 
 
+def _documented(error: ApiError) -> bool:
+    """Whether `error` carries a Status of the API's own: an `ERROR` event's, which has no response, or a refusal's
+    body, whose `status` reads `Failure`. lightkube makes one of any other body too, of the HTTP status and the body's
+    text (1.0.2, `lightkube.core.exceptions`)."""
+    return error.response is None or error.status.status == "Failure"
+
+
 def _absent(error: Exception) -> bool:
-    return isinstance(error, ApiError) and error.status.code == 404
+    """Whether the API said that the object is not there. A 404 with no Status document is a path the API server does
+    not serve, a kind whose CRD is not installed, and says nothing of the object."""
+    return isinstance(error, ApiError) and _documented(error) and error.status.code == 404

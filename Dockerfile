@@ -3,10 +3,10 @@
 # it. The build context is .dockerignore's allow-list. No containerlab: a core in a pod serves the
 # clabernetes driver alone.
 
-# python:3.14.9-slim, Python 3.14.9 on Debian trixie: the index's digest, read 2026-11-06, the
-# index built 2026-10-21. Every pin is a release at least two weeks old when chosen (CONTRIBUTING.md,
-# D-039): 3.14.9 is the newest Python whose release was, that day.
-FROM python:3.14.9-slim@sha256:35caba83af2fe6da9a5d922f9b0156f21d1246a48278c58a08bd253303ba42e8 AS build
+# python:3.14.10-slim, Python 3.14.10 on Debian trixie: the index's digest, read 2026-12-23, the
+# index built 2026-11-27. Every pin is a release at least two weeks old when chosen (CONTRIBUTING.md,
+# D-039): 3.14.10 is the newest Python whose release was, that day.
+FROM python:3.14.10-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS build
 
 # uv 0.13.13, from Astral's image: the index's digest, read 2026-12-23, the image built 2026-12-04.
 # It is copied into this stage alone: no uv in the image, and no pip in the venv; the base image's
@@ -40,7 +40,7 @@ RUN uv venv --no-python-downloads --python /usr/local/bin/python3 /opt/fylgja/ve
  && uv pip install --no-cache --compile-bytecode --python /opt/fylgja/venv/bin/python "$(echo /wheels/*.whl)[server]"
 
 # The same base, by the same digest.
-FROM python:3.14.9-slim@sha256:35caba83af2fe6da9a5d922f9b0156f21d1246a48278c58a08bd253303ba42e8
+FROM python:3.14.10-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
 COPY --from=build /opt/fylgja/venv /opt/fylgja/venv
 ENV PATH=/opt/fylgja/venv/bin:$PATH

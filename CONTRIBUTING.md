@@ -258,10 +258,10 @@ hardening change is described by what changes, and a vulnerability goes the way
 |---|---|---|
 | Python | 3.14 | [D-001](design/decisions.md#d-001) |
 | uv | 0.12.23 | Makes every Python environment the tree makes, in place of pip and `python -m venv` ([D-108](design/decisions.md#d-108)): `core/.venv`, the image's build stage, the wheel check's builds and empty environments and `infrahubctl`'s own; the root `pyproject.toml` requires exactly this version. Install exactly 0.12.23, by uv's own installer or the distribution's package, pinned to it; another uv is refused by `make venv` ("Required uv version `==0.12.23` does not match the running version") and by `make wheelcheck` in one line naming both, and with no uv on the PATH `make venv` is the shell's `uv: not found`, exit 127 |
-| httpx, jsonschema, referencing, PyYAML | `>=0.27.0,<1`, `>=4.18.0,<5`, `>=0.28.4,<1`, `>=6.0.3,<7`; in the `server` extra 0.28.1, 4.26.0, 0.37.0, 6.0.3 | The base install, the model and the client ([D-084](design/decisions.md#d-084)): the formats' validation, the packages' YAML and the client's HTTP; the server's readiness wait and push use the same httpx ([D-039](design/decisions.md#d-039)) |
-| Starlette, uvicorn | 1.9.0, 0.54.0 | The `server` extra: the server's ASGI application and the process that serves it ([D-025](design/decisions.md#d-025)) |
-| pygnmi, grpcio, protobuf | 0.8.15, 1.84.0, 7.36.2 | The `server` extra: verify's gNMI reader ([D-052](design/decisions.md#d-052)) |
-| lightkube, lightkube-models, httpx2, msgspec | 1.0.1, 1.37.0.8, 2.16.0, 0.22.0 | The `server` extra: the clabernetes driver's Kubernetes calls ([D-064](design/decisions.md#d-064)) |
+| httpx, jsonschema, referencing, PyYAML | `>=0.27.0,<1`, `>=4.18.0,<5`, `>=0.28.4,<1`, `>=6.0.3,<7`; in the `server` extra 0.29.0, 4.26.0, 0.37.0, 6.0.4 | The base install, the model and the client ([D-084](design/decisions.md#d-084)): the formats' validation, the packages' YAML and the client's HTTP; the server's readiness wait and push use the same httpx ([D-039](design/decisions.md#d-039)) |
+| Starlette, uvicorn | 1.10.0, 0.56.0 | The `server` extra: the server's ASGI application and the process that serves it ([D-025](design/decisions.md#d-025)) |
+| pygnmi, grpcio, protobuf | 0.8.15, 1.86.0, 7.36.2 | The `server` extra: verify's gNMI reader ([D-052](design/decisions.md#d-052)) |
+| lightkube, lightkube-models, httpx2, msgspec | 1.0.2, 1.37.0.8, 2.18.1, 0.23.0 | The `server` extra: the clabernetes driver's Kubernetes calls ([D-064](design/decisions.md#d-064)) |
 | pytest, ruff, mypy | 9.2.0, 0.17.3, 2.4.0 | mypy in strict mode (Constitution I) |
 | rfc8785 | 0.1.4 | Tests only: an independent RFC 8785 implementation that the blueprint id is checked against |
 | openssl | the host's (3.5.5) | Tests only: the pure tier's TLS tests make a self-signed certificate and key with it (`core/tests/tls.py`); without it they are skipped, and fail when `CI` is set |

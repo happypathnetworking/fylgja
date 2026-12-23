@@ -3048,6 +3048,22 @@ twin. *(2026-11-05)*
 - **A deleted node pod** was replaced and `Ready` in 63 s, at the same LoadBalancer address,
   its Service still `Local`.
 
+**A kind the API server does not serve, as lightkube raises it** *(lightkube 1.0.2 with httpx2
+2.18.1 and msgspec 0.23.0, beside lightkube 1.0.1, k3s v1.37.1+k3s1, 2026-12-23)*
+
+Read from the development host with one `get` of each, no object made.
+
+- **The API server answers a path it does not serve with 404 and plain text**: `404 page not
+  found`, `text/plain; charset=utf-8`, no Status document. A kind whose CRD is not installed is
+  such a path. An object that is not there, of a kind that is served, is 404 with a Status:
+  `status` `Failure`, `reason` `NotFound`, and a message naming the object.
+- **lightkube 1.0.1 raised the first as `HTTPStatusError`; 1.0.2 raises it as `ApiError`**, whose
+  `status` it makes itself: `code` 404, `message` the body's text, `status` and `reason` `None`.
+  The second is `ApiError` with the API's own Status on both. So on 1.0.2 an `ApiError` of code
+  404 does not say that an object is absent: its `status.status` has to read `Failure` too.
+- **The driver reads both as it did.** With that check, `kube.py`'s `_absent` was false of the
+  first and true of the second on either version, and its `_refusal` answered the same for each.
+
 **fylgja-core, phase 6: the driver's reach, over lightkube** *(clabernetes 0.10.1, lightkube
 1.0.1, k3s v1.37.1+k3s1, 2026-11-05)*
 

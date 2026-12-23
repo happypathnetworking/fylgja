@@ -2462,7 +2462,8 @@ stamp is later:
 #### Consequences
 
 - A write made between `head` and the read it pins refuses the devices it touched until 10 s after
-  the time read.
+  the time read, and at that time for good where it was logged within 5 s of it: read at a later
+  time.
 - A past read of `main` asks the log once more for each artifact regenerated since, and nothing more
   at `head`.
 - A past read of `main` from before the log's oldest event is refused once its stamps have moved:

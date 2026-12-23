@@ -117,7 +117,8 @@ its regeneration** and **When a configuration on `main` was generated, by the lo
   log does not reach back to the generation, the device is refused.
 - The log dates a write up to seconds after its stamp, 2.46 s at most as read, and the rule allows
   5 s: an edit less than 5 s before a generation dated by the log refuses the device, and so does
-  one logged less than 5 s after the time read.
+  one logged less than 5 s after the time read, where a stamp of the device's intent or of its
+  checksum is later than that time.
 - The log answers a write only some seconds after it, 5.92 s after its answer at most as read, so
   where a stamp has moved since a time read less than 10 s ago, by the `Date` Infrahub answers
   with, the device is refused: read again once they have passed.

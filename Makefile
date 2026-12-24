@@ -1,8 +1,8 @@
 # fylgja-core (CONTRIBUTING.md).
 
 .PHONY: all venv test live cluster conformance lint linkcheck wheelcheck wheels image imagecheck infrahub-up \
-	infrahub-down infrahub-register infrahub-seed contract-infrahub netbox-up netbox-down netbox-seed contract-netbox \
-	nautobot-up nautobot-down nautobot-seed contract-nautobot
+	infrahub-down infrahub-register infrahub-register-given infrahub-seed infrahub-seed-given contract-infrahub netbox-up \
+	netbox-down netbox-seed contract-netbox nautobot-up nautobot-down nautobot-seed contract-nautobot
 
 VENV := core/.venv
 
@@ -14,8 +14,8 @@ LOCAL ?= $(MAIN)/local
 # seeded branch.
 INFRAHUB_VERSION ?= 1.12.5
 INFRAHUB_SDK_VERSION ?= 1.24.0
-REF ?= $(shell git branch --show-current)
-SEED_BRANCH ?= third-link
+INFRAHUB_REF ?= $(shell git branch --show-current)
+INFRAHUB_BRANCH ?= third-link
 
 # PURGE=1 on a make command line, and no other value, has a source's stop remove its volumes. One a make above hands
 # down in MAKEFLAGS counts as a command line's; the environment's, exported by a shell or by local/.env, does not.
@@ -131,12 +131,12 @@ imagecheck: image
 # The development Infrahub, the Compose project fylgja-core-infrahub: local/.env's missing names written, never
 # printed; the published Compose file fetched once; started, and waited for until /api/info answers the version.
 infrahub-up:
-	python3 -I scripts/infrahub_dev.py up --local $(LOCAL) --version $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git
+	python3 -I scripts/infrahub_dev.py up --local $(LOCAL) --infrahub $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git
 
 # Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them and
 # local/infrahub/seed.json.
 infrahub-down:
-	python3 -I scripts/infrahub_dev.py down --local $(LOCAL) --version $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git $(PURGED)
+	python3 -I scripts/infrahub_dev.py down --local $(LOCAL) --infrahub $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git $(PURGED)
 
 # The development NetBox, the Compose project fylgja-core-netbox: local/.env's missing names written, never printed;
 # netbox-docker's release fetched once; a project network of another subnet than the override's recreated, its
@@ -195,18 +195,26 @@ $(LOCAL)/infrahub/.venv/bin/infrahubctl:
 	printf '*\n' > $(LOCAL)/infrahub/.venv/.gitignore
 	uv pip install -q --python $(LOCAL)/infrahub/.venv/bin/python 'infrahub-sdk[ctl]==$(INFRAHUB_SDK_VERSION)'
 
-# The schema library, the group fylgja-devices and this repository's registration on main, at REF, the branch checked
-# out, and its commit (CONTRIBUTING.md); a detached head names no branch and is refused. Load local/.env first.
-infrahub-register: $(LOCAL)/infrahub/.venv/bin/infrahubctl
-	$(if $(REF),,$(error REF is empty: a detached head names no branch to register; give REF=<branch>))
-	$(VENV)/bin/python infrahub/seed/register.py --ref $(REF) --commit $$(git rev-parse --verify '$(REF)^{commit}') --schema infrahub/schema/dcim --ctl $(LOCAL)/infrahub/.venv/bin/infrahubctl
+# What the two targets below refuse of the variables given, each the first thing its target needs, so that a refusal
+# comes before infrahubctl's venv is made.
+infrahub-register-given:
+	$(call renamed,REF,INFRAHUB_REF)
+	$(if $(INFRAHUB_REF),,$(error INFRAHUB_REF is empty: a detached head names no branch to register; give INFRAHUB_REF=<branch>))
+
+infrahub-seed-given:
+	$(call renamed,SEED_BRANCH,INFRAHUB_BRANCH)
+
+# The schema library, the group fylgja-devices and this repository's registration on main, at INFRAHUB_REF, the branch
+# checked out, and its commit (CONTRIBUTING.md); a detached head names no branch and is refused. Load local/.env first.
+infrahub-register: infrahub-register-given $(LOCAL)/infrahub/.venv/bin/infrahubctl
+	$(VENV)/bin/python infrahub/seed/register.py --ref $(INFRAHUB_REF) --commit $$(git rev-parse --verify '$(INFRAHUB_REF)^{commit}') --schema infrahub/schema/dcim --ctl $(LOCAL)/infrahub/.venv/bin/infrahubctl
 
 # The reader's FylgjaProbe kind on main where main lacks it; the fixture network on main from infrahub/seed/main/'s
-# object files, loaded by infrahubctl, and its configurations generated and waited for; then the branch SEED_BRANCH
+# object files, loaded by infrahubctl, and its configurations generated and waited for; then the branch INFRAHUB_BRANCH
 # made anew with infrahub/seed/stages/'s two edits, each generated, waited for and timed by the reader's head. Into
 # local/infrahub/seed.json (CONTRIBUTING.md). Load local/.env first.
-infrahub-seed: $(LOCAL)/infrahub/.venv/bin/infrahubctl
-	$(VENV)/bin/python infrahub/seed/seed.py --branch $(SEED_BRANCH) --files infrahub/seed --out $(LOCAL)/infrahub/seed.json --ctl $(LOCAL)/infrahub/.venv/bin/infrahubctl --schema readers/infrahub/schema/fylgja-probe.yml
+infrahub-seed: infrahub-seed-given $(LOCAL)/infrahub/.venv/bin/infrahubctl
+	$(VENV)/bin/python infrahub/seed/seed.py --branch $(INFRAHUB_BRANCH) --files infrahub/seed --out $(LOCAL)/infrahub/seed.json --ctl $(LOCAL)/infrahub/.venv/bin/infrahubctl --schema readers/infrahub/schema/fylgja-probe.yml
 
 # The Infrahub contract tier: infrahub/'s code, then the Infrahub reader's, against the running development Infrahub
 # (CONTRIBUTING.md). Load local/.env first.

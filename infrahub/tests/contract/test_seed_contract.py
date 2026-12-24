@@ -29,7 +29,7 @@ PROBE_KIND = Path(__file__).resolve().parents[3] / "readers" / "infrahub" / "sch
 `infrahub/`."""
 
 BRANCH = "third-link"
-"""The seeded branch, `make infrahub-seed`'s `SEED_BRANCH` as the Makefile gives it."""
+"""The seeded branch, `make infrahub-seed`'s `INFRAHUB_BRANCH` as the Makefile gives it."""
 
 DROPPED = {
     "n1": 'set / interface ethernet-1/2 description "to n3 ethernet-1/2"\n',

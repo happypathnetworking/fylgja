@@ -187,9 +187,9 @@ written.
   facts were read.
 - **`local/.env` is loaded again after every target that writes it** (`make netbox-up`,
   `make netbox-seed`, `make nautobot-seed`, `make orchestrator-env`, `make infrahub-up`), and
-  `make infrahub-register` on a detached head needs `REF=<branch>`: phase 12's Task 6 failed
-  three times on a token re-provisioned or rewritten after it was loaded (HTTP 403) and on a
-  missing REF.
+  `make infrahub-register` on a detached head needs `INFRAHUB_REF=<branch>`: phase 12's
+  Task 6 failed three times on a token re-provisioned or rewritten after it was loaded (HTTP
+  403) and on the missing branch.
 - **A live run made from the main checkout runs the main checkout's code.** `local/` is
   there alone, and the `make` targets run the working directory's scripts and venv. For a
   plan's live run the main checkout is checked out detached at the code under test, the

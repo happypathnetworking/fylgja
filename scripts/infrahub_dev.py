@@ -332,7 +332,7 @@ def parser() -> argparse.ArgumentParser:
     for verb in ("up", "down"):
         each = verbs.add_parser(verb, help=f"{verb} the Compose project {PROJECT}")
         each.add_argument("--local", type=Path, required=True, help="the main checkout's local/")
-        each.add_argument("--version", required=True, help="Infrahub's version")
+        each.add_argument("--infrahub", required=True, help="Infrahub's version")
         each.add_argument("--override", type=Path, required=True, help="the Compose override")
         each.add_argument("--repo", type=Path, required=True, help="the main checkout's .git, mounted read-only")
         if verb == "down":
@@ -354,14 +354,14 @@ def main(argv: Sequence[str]) -> int:
                 fail(str(e))
                 return 2
             return 0
-        if not VERSION_FORM.fullmatch(args.version):
-            print(f"infrahub_dev: --version {args.version!r} is not a version", file=sys.stderr)
+        if not VERSION_FORM.fullmatch(args.infrahub):
+            print(f"infrahub_dev: --infrahub {args.infrahub!r} is not a version", file=sys.stderr)
             return 2
         override, repo = args.override.absolute(), args.repo.absolute()
         if args.verb == "up":
             return up(
                 local,
-                args.version,
+                args.infrahub,
                 override,
                 repo,
                 run=run_compose,
@@ -370,7 +370,7 @@ def main(argv: Sequence[str]) -> int:
                 clock=time.monotonic,
                 sleep=time.sleep,
             )
-        return down(local, args.version, override, repo, purge=args.purge, run=run_compose)
+        return down(local, args.infrahub, override, repo, purge=args.purge, run=run_compose)
     except OSError as e:
         return fail(f"{args.verb}: {e}")
 

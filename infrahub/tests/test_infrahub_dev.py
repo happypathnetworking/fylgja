@@ -493,8 +493,8 @@ def test_a_purge_that_compose_refuses_keeps_the_seed_file(tmp_path: Path) -> Non
         ["start"],
         ["env"],
         ["up", "--local", "l", "--override", "o", "--repo", "r"],
-        ["up", "--local", "l", "--version", "../1.11.11", "--override", "o", "--repo", "r"],
-        ["up", "--local", "l", "--version", VERSION, "--override", "o", "--repo", "r", "--purge"],
+        ["up", "--local", "l", "--infrahub", "../1.11.11", "--override", "o", "--repo", "r"],
+        ["up", "--local", "l", "--infrahub", VERSION, "--override", "o", "--repo", "r", "--purge"],
     ],
 )
 def test_a_command_line_that_is_not_understood_is_exit_2(argv: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
@@ -504,3 +504,15 @@ def test_a_command_line_that_is_not_understood_is_exit_2(argv: list[str], monkey
     for verb in ("write_env", "up", "down"):
         monkeypatch.setattr(infrahub_dev, verb, refused)
     assert infrahub_dev.main(argv) == 2
+
+
+def test_the_version_is_the_infrahub_flags(monkeypatch: pytest.MonkeyPatch) -> None:
+    given: list[object] = []
+
+    def down(*args: object, **kwargs: object) -> int:
+        given.extend(args)
+        return 0
+
+    monkeypatch.setattr(infrahub_dev, "down", down)
+    assert infrahub_dev.main(["down", "--local", "l", "--infrahub", VERSION, "--override", "o", "--repo", "r"]) == 0
+    assert VERSION in given

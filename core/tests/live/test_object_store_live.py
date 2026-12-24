@@ -1,4 +1,4 @@
-"""The object store against Versity S3 Gateway v1.10.0 under Docker, the endpoint development
+"""The object store against Versity S3 Gateway v1.12.0 under Docker, the endpoint development
 uses (D-061): the store contract whole; each compare-and-set raced by 32 stores, five rounds,
 with no Lease between them; and what the gateway answers at the edges the store meets, each
 held to the fake endpoint's answer to the same call. Each test prints what it read (`-s`).
@@ -40,7 +40,7 @@ from fylgja_core.s3 import S3, NoSuchKey, S3Error
 from fylgja_core.store import NotFound
 from fylgja_core.twin_record import TwinRecord
 
-IMAGE = "ghcr.io/versity/versitygw:v1.10.0"
+IMAGE = "ghcr.io/versity/versitygw:v1.12.0"
 BUCKET = "fylgja-live"
 READY_S = 30.0
 RACERS = 32

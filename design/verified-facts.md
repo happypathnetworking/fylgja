@@ -3432,6 +3432,43 @@ the core did with it).
 
 ---
 
+## Versity S3 Gateway v1.12.0
+
+`ghcr.io/versity/versitygw:v1.12.0` (index `sha256:6c597c8e9f7a…`) under Docker 29.10.1 on the
+development host, read by the live module `core/tests/live/test_object_store_live.py` with the
+`docker run` line of v1.10.0's section, in the live tier's run on Python 3.14. *(2026-12-23)*
+
+- **What the store rests on is answered as v1.10.0 answered it.** The module's 61 tests passed
+  unchanged: the store contract whole, and each race of v1.10.0's table, 32 stores and five rounds
+  each, answered as its row says, with no unsettled refusal raised.
+- **The edges are the same**, each held to the fake endpoint's answer: a delete with `If-Match`
+  of a key that does not exist is `404 NoSuchKey`; a put signed 20 minutes behind is `403
+  RequestTimeTooSkewed`; a wrong secret key is `403 SignatureDoesNotMatch`; a bucket that does
+  not exist is `404 NoSuchBucket`.
+- **Pages and the continuation token** are as before: `start-after` then `continuation-token`,
+  the token the last key of its page as it stands.
+- **After `docker restart`** it answered a listing again in 1.72 s, and a twin written before was
+  read and replaced.
+- **Wall time**, five of each: `open` median 24.0 ms (23.2–25.0), one `append_event` 11.5 ms
+  (11.1–11.7), `list_twins` over 20 twins 102.1 ms (101.6–107.3).
+- **The whole live tier** passed under Docker 29.10.1 (client and server, by `docker version`):
+  167 passed and 1 skipped in 3601 s.
+- **kubectl v1.37.3** answers kustomize v5.8.1 to `kubectl version --client`, and renders the base
+  under `deploy/` byte for byte as 1.37.2 does.
+
+**On the cluster, over data v1.10.0 had written** *(k3s v1.37.1+k3s1, `local-path`, 2026-12-23 to
+24)*: with the deployed core at none, the StatefulSet's two images were set to v1.12.0 and nothing
+else.
+
+- **The data stayed**: 21,571 entries under `/data` before the move and after it, and the core
+  started on them.
+- **The conformance suite passed** but for `test_many.py`, which was not run: 48 passed and 1 skipped
+  in 3734 s. The gateway did not restart, and answered 56,991 requests 200, 37 204, 102 404 and 144
+  412, and none otherwise.
+- **Going back** to v1.10.0 over data v1.12.0 has written was not read.
+
+---
+
 ## uvicorn 0.54.0, Starlette 1.9.0 and Python 3.14.4's `ssl`
 
 Read from their source in the core's venv, with OpenSSL 3.5.5, and held by the pure tier's
@@ -11686,6 +11723,11 @@ second file, in a scratch project directory; no container started. *(2026-11-12)
   listeners were not read~~ (read on 2026-11-17 under "Infrahub 1.11.11", "From new volumes, in a
   fresh clone at the candidates": the running instance listened on `127.0.0.1` alone for the
   four).
+
+**Docker Compose v5.8.1** renders each of these the same: the env file's four lines, and Infrahub
+1.12.5's published file, which publishes the same four ports with no address, alone, with a list
+added, with `!reset []` and with the tree's override, which leaves all four on `127.0.0.1` and no
+other port. `docker compose config` alone; no container started. *(2026-12-23)*
 
 ---
 

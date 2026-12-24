@@ -28,8 +28,12 @@ NETBOX_BRANCHING_VERSION ?= 1.2.4
 
 # The development Nautobot (CONTRIBUTING.md): Nautobot's version, Golden Config's and the image's Python.
 NAUTOBOT_VERSION ?= 3.2.11
-GOLDEN_CONFIG_VERSION ?= 3.1.0
-NAUTOBOT_PYTHON ?= 3.14
+NAUTOBOT_GOLDEN_CONFIG_VERSION ?= 3.1.0
+NAUTOBOT_PYTHON_VERSION ?= 3.14
+
+# In a recipe, refuses a variable by the name it had, $(1), and says the one it has, $(2), wherever $(1) is given:
+# make ignores a variable it does not read.
+renamed = $(if $(filter-out undefined,$(origin $(1))),$(error $(1) is now $(2)))
 
 # The core's image, tagged by the commit it is built at: its first 12 characters, and -dirty
 # where `git status --porcelain` prints anything (D-062). Worked out once, as make starts, so
@@ -153,12 +157,14 @@ netbox-down:
 # versions and a running worker, read with the superuser's token, the line local/.env holds, which the image takes at
 # each start.
 nautobot-up:
-	python3 -I scripts/nautobot_dev.py up --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON)
+	$(call renamed,GOLDEN_CONFIG_VERSION,NAUTOBOT_GOLDEN_CONFIG_VERSION)
+	$(call renamed,NAUTOBOT_PYTHON,NAUTOBOT_PYTHON_VERSION)
+	python3 -I scripts/nautobot_dev.py up --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(NAUTOBOT_GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON_VERSION)
 
 # Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env,
 # local/nautobot/git and the image stay.
 nautobot-down:
-	python3 -I scripts/nautobot_dev.py down --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON) $(PURGED)
+	python3 -I scripts/nautobot_dev.py down --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(NAUTOBOT_GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON_VERSION) $(PURGED)
 
 # The fixture network on the development Nautobot from nautobot/seed/main.yaml, found by its names or made, with
 # the probes' inactive configuration context; nautobot/seed/templates/ committed into local/nautobot/git's

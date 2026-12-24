@@ -46,7 +46,8 @@ NAMES = (
 """The development Nautobot's names in `.env.example`, in its Nautobot block; the sixth is `make nautobot-seed`'s."""
 
 IMAGE = (
-    "fylgja-core-nautobot:${FYLGJA_NAUTOBOT_VERSION:?}-${FYLGJA_GOLDEN_CONFIG_VERSION:?}-py${FYLGJA_NAUTOBOT_PYTHON:?}"
+    "fylgja-core-nautobot:${FYLGJA_NAUTOBOT_VERSION:?}-${FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION:?}"
+    "-py${FYLGJA_NAUTOBOT_PYTHON_VERSION:?}"
 )
 CONFIG = "/opt/nautobot/nautobot_config.py"
 DIGEST = re.compile(r"[a-z0-9.-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}")
@@ -109,8 +110,8 @@ def test_compose_is_the_five_services_and_no_value() -> None:
                     "context": "${FYLGJA_NAUTOBOT_DEV:?}",
                     "args": {
                         "NAUTOBOT_VERSION": "${FYLGJA_NAUTOBOT_VERSION:?}",
-                        "NAUTOBOT_PYTHON": "${FYLGJA_NAUTOBOT_PYTHON:?}",
-                        "GOLDEN_CONFIG_VERSION": "${FYLGJA_GOLDEN_CONFIG_VERSION:?}",
+                        "NAUTOBOT_PYTHON": "${FYLGJA_NAUTOBOT_PYTHON_VERSION:?}",
+                        "GOLDEN_CONFIG_VERSION": "${FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION:?}",
                     },
                 },
                 "ports": ["127.0.0.1:8810:8080"],

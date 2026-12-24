@@ -1,5 +1,5 @@
 x-nautobot: &nautobot
-  image: fylgja-core-nautobot:${FYLGJA_NAUTOBOT_VERSION:?}-${FYLGJA_GOLDEN_CONFIG_VERSION:?}-py${FYLGJA_NAUTOBOT_PYTHON:?}
+  image: fylgja-core-nautobot:${FYLGJA_NAUTOBOT_VERSION:?}-${FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION:?}-py${FYLGJA_NAUTOBOT_PYTHON_VERSION:?}
   pull_policy: never
   depends_on: [db, redis]
   volumes:
@@ -20,8 +20,8 @@ services:
       context: "${FYLGJA_NAUTOBOT_DEV:?}"
       args:
         NAUTOBOT_VERSION: "${FYLGJA_NAUTOBOT_VERSION:?}"
-        NAUTOBOT_PYTHON: "${FYLGJA_NAUTOBOT_PYTHON:?}"
-        GOLDEN_CONFIG_VERSION: "${FYLGJA_GOLDEN_CONFIG_VERSION:?}"
+        NAUTOBOT_PYTHON: "${FYLGJA_NAUTOBOT_PYTHON_VERSION:?}"
+        GOLDEN_CONFIG_VERSION: "${FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION:?}"
     # The image's check takes about 21 s against its 10 s timeout and holds a core at 100%: `make nautobot-up` waits on
     # /health/ from the host, and never asks Docker.
     healthcheck:

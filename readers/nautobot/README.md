@@ -182,7 +182,7 @@ pair before `SUPPORTED` names it.
 
    ```sh
    make nautobot-down PURGE=1
-   make nautobot-up NAUTOBOT_VERSION=<v> GOLDEN_CONFIG_VERSION=<v>
+   make nautobot-up NAUTOBOT_VERSION=<v> NAUTOBOT_GOLDEN_CONFIG_VERSION=<v>
    set -a; . local/.env; set +a
    make nautobot-seed
    set -a; . local/.env; set +a

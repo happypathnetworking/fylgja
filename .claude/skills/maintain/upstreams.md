@@ -25,7 +25,7 @@ version; the rows below are where a pass reads it.
 | netbox-docker | `Makefile` `NETBOX_DOCKER_VERSION` | GitHub releases of `netbox-community/netbox-docker` |
 | netbox-branching | `Makefile` `NETBOX_BRANCHING_VERSION`; `SUPPORTED`, as NetBox's | PyPI, `netboxlabs-netbox-branching` |
 | Nautobot | `Makefile` `NAUTOBOT_VERSION`; `SUPPORTED` in `readers/nautobot/src/fylgja_nautobot/transport.py`; `readers/nautobot/README.md`, "Supported Nautobot versions" | GitHub releases of `nautobot/nautobot`; Docker Hub, `networktocode/nautobot`, for the image on the pinned Python |
-| Golden Config | `Makefile` `GOLDEN_CONFIG_VERSION`; `SUPPORTED`, as Nautobot's | PyPI, `nautobot-golden-config` |
+| Golden Config | `Makefile` `NAUTOBOT_GOLDEN_CONFIG_VERSION`; `SUPPORTED`, as Nautobot's | PyPI, `nautobot-golden-config` |
 | Postgres, Redis (Nautobot's) | `nautobot/dev/compose.yml`, each by tag and digest | Docker Hub, `postgres` and `redis` |
 
 ## Runtimes and network operating systems
@@ -45,7 +45,7 @@ measured, by the live tier and the conformance suite on it, before the package l
 
 | Pin | In the tree | Releases |
 |---|---|---|
-| Python | `requires-python` in each `pyproject.toml`; the `Dockerfile`'s base image, by tag and digest, twice; `nautobot/dev/compose.yml`'s `git` image; `Makefile` `NAUTOBOT_PYTHON`; `.github/workflows/ci.yml` and `publish.yml`, `python-version` | python.org's release pages; Docker Hub, `python` |
+| Python | `requires-python` in each `pyproject.toml`; the `Dockerfile`'s base image, by tag and digest, twice; `nautobot/dev/compose.yml`'s `git` image; `Makefile` `NAUTOBOT_PYTHON_VERSION`; `.github/workflows/ci.yml` and `publish.yml`, `python-version` | python.org's release pages; Docker Hub, `python` |
 | uv | Every place `CONTRIBUTING.md`, "Tooling", names under its table | GitHub releases of `astral-sh/uv` |
 | setuptools | `build-constraints.txt` | PyPI, `setuptools`. Taken by hand after a wheel check passes on it |
 | The base install's floors and the `server` extra's pins | `core/pyproject.toml`; each reader's `pyproject.toml` | PyPI, each project |

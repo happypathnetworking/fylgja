@@ -68,8 +68,8 @@ class Clock:
 
 KEPT = (
     "FYLGJA_NAUTOBOT_VERSION",
-    "FYLGJA_GOLDEN_CONFIG_VERSION",
-    "FYLGJA_NAUTOBOT_PYTHON",
+    "FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION",
+    "FYLGJA_NAUTOBOT_PYTHON_VERSION",
     "FYLGJA_NAUTOBOT_DEV",
     "FYLGJA_NAUTOBOT_GIT",
 )
@@ -278,8 +278,8 @@ def test_the_versions_and_the_directories_are_set_over_the_environment(
     base = {"FYLGJA_NAUTOBOT_VERSION": "9", "FYLGJA_NAUTOBOT_DB_PASSWORD": "x", "PATH": "/bin"}
     assert nautobot_dev.compose_env(V, where, git, base) == {
         "FYLGJA_NAUTOBOT_VERSION": "3.2.8",
-        "FYLGJA_GOLDEN_CONFIG_VERSION": "3.0.8",
-        "FYLGJA_NAUTOBOT_PYTHON": "3.14",
+        "FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION": "3.0.8",
+        "FYLGJA_NAUTOBOT_PYTHON_VERSION": "3.14",
         "FYLGJA_NAUTOBOT_DEV": str(where),
         "FYLGJA_NAUTOBOT_GIT": str(git),
         "PATH": "/bin",
@@ -287,14 +287,14 @@ def test_the_versions_and_the_directories_are_set_over_the_environment(
     for name in NAMES:
         monkeypatch.setenv(name, "exported-in-the-shell")
     monkeypatch.setenv("FYLGJA_NAUTOBOT_VERSION", "9")
-    monkeypatch.setenv("FYLGJA_GOLDEN_CONFIG_VERSION", "9")
+    monkeypatch.setenv("FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION", "9")
     run = Run()
     assert start(tmp_path, run) == 0
     for (_, given), names in zip(run.calls, run.names, strict=True):
         assert given == {
             "FYLGJA_NAUTOBOT_VERSION": "3.2.8",
-            "FYLGJA_GOLDEN_CONFIG_VERSION": "3.0.8",
-            "FYLGJA_NAUTOBOT_PYTHON": "3.14",
+            "FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION": "3.0.8",
+            "FYLGJA_NAUTOBOT_PYTHON_VERSION": "3.14",
             "FYLGJA_NAUTOBOT_DEV": str(dev(tmp_path)),
             "FYLGJA_NAUTOBOT_GIT": str(tmp_path / "nautobot" / "git"),
         }

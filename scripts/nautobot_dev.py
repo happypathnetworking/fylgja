@@ -233,23 +233,19 @@ def compose(local: Path, dev: Path) -> list[str]:
 
 
 def compose_env(versions: Versions, dev: Path, git: Path, base: Mapping[str, str]) -> dict[str, str]:
-    """Compose's environment: `base` less every name beginning `FYLGJA_NAUTOBOT_` and Golden Config's version, with
-    the three versions and the two directories, `dev` and `git`, set.
+    """Compose's environment: `base` less every name beginning `FYLGJA_NAUTOBOT_`, with the three versions and the two
+    directories, `dev` and `git`, set.
 
     Compose takes a variable of its own environment over `--env-file`'s. So the versions are the make variables'
     whatever the shell or `local/.env` holds, and a secret exported in the shell, set or empty, is left out, so that
     Compose reads each from `local/.env` alone: a password or a key the file does not hold would initialise a new
     database the file cannot open.
     """
-    kept = {
-        name: value
-        for name, value in base.items()
-        if not name.startswith("FYLGJA_NAUTOBOT_") and name != "FYLGJA_GOLDEN_CONFIG_VERSION"
-    }
+    kept = {name: value for name, value in base.items() if not name.startswith("FYLGJA_NAUTOBOT_")}
     return kept | {
         "FYLGJA_NAUTOBOT_VERSION": versions.nautobot,
-        "FYLGJA_GOLDEN_CONFIG_VERSION": versions.golden_config,
-        "FYLGJA_NAUTOBOT_PYTHON": versions.python,
+        "FYLGJA_NAUTOBOT_GOLDEN_CONFIG_VERSION": versions.golden_config,
+        "FYLGJA_NAUTOBOT_PYTHON_VERSION": versions.python,
         "FYLGJA_NAUTOBOT_DEV": str(dev),
         "FYLGJA_NAUTOBOT_GIT": str(git),
     }

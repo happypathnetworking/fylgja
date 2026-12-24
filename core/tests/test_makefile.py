@@ -11,6 +11,13 @@ import pytest
 from pages import ROOT, targets
 
 SOURCES = ("infrahub", "netbox", "nautobot")
+ORDER = tuple(
+    target
+    for source in SOURCES
+    for target in (f"{source}-up", f"{source}-down", f"{source}-register", f"{source}-seed", f"contract-{source}")
+    if target != "netbox-register" and target != "nautobot-register"
+)
+"""Every source's targets in the one order the `Makefile`, its `.PHONY` and `CONTRIBUTING.md`'s table give them."""
 
 
 def _recipe(target: str) -> list[str]:
@@ -45,3 +52,22 @@ def test_a_contract_target_selects_its_own_marker_in_both_homes(source: str) -> 
 def test_no_contract_tier_is_named_for_none() -> None:
     wrong = "a bare `make contract` reads as every source's and runs one"
     assert "contract" not in targets() and not _recipe("contract"), wrong
+
+
+def test_the_sources_targets_have_one_order() -> None:
+    makefile = (ROOT / "Makefile").read_text()
+    phony = makefile[makefile.index(".PHONY:"):makefile.index("\n\n", makefile.index(".PHONY:"))].split()
+    rules = re.findall(r"^([a-z-]+):(?!=)", makefile, re.MULTILINE)
+    rows = re.findall(r"^\| `make ([a-z-]+)", (ROOT / "CONTRIBUTING.md").read_text(), re.MULTILINE)
+    for where, named in ((".PHONY", phony), ("the rules", rules), ("the table", rows)):
+        assert tuple(name for name in named if name in ORDER) == ORDER, where
+
+
+def test_every_recipe_reaches_the_venv_through_VENV() -> None:
+    recipes = [line for line in (ROOT / "Makefile").read_text().splitlines() if line.startswith("\t")]
+    by_hand = [line.strip() for line in recipes if ".venv/bin" in line.replace("$(LOCAL)/infrahub/.venv/bin", "")]
+    assert not by_hand, by_hand
+    moved = [line for line in recipes if line.startswith("\tcd ") and "VENV" in line]
+    assert moved, "the parse is blind"
+    lost = [line.strip() for line in moved if "$(VENV)" in line.replace("$(abspath $(VENV))", "")]
+    assert not lost, f"a path from the root, read in another directory: {lost}"

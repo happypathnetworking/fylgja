@@ -1,7 +1,7 @@
 # fylgja-core (CONTRIBUTING.md).
 
 .PHONY: all venv test live cluster conformance lint linkcheck wheelcheck wheels image imagecheck infrahub-up \
-	infrahub-down infrahub-register infrahub-register-given infrahub-seed infrahub-seed-given contract-infrahub netbox-up \
+	infrahub-down infrahub-register-given infrahub-seed-given infrahub-register infrahub-seed contract-infrahub netbox-up \
 	netbox-down netbox-seed contract-netbox nautobot-up nautobot-down nautobot-seed contract-nautobot
 
 VENV := core/.venv
@@ -55,22 +55,22 @@ venv:
 
 # The pure tier: no infrastructure (Constitution, Development).
 test:
-	cd core && .venv/bin/pytest -q
-	cd infrahub && ../core/.venv/bin/pytest -q
-	cd netbox && ../core/.venv/bin/pytest -q
-	cd nautobot && ../core/.venv/bin/pytest -q
-	cd readers/infrahub && ../../core/.venv/bin/pytest -q
-	cd readers/netbox && ../../core/.venv/bin/pytest -q
-	cd readers/nautobot && ../../core/.venv/bin/pytest -q
+	cd core && $(abspath $(VENV))/bin/pytest -q
+	cd infrahub && $(abspath $(VENV))/bin/pytest -q
+	cd netbox && $(abspath $(VENV))/bin/pytest -q
+	cd nautobot && $(abspath $(VENV))/bin/pytest -q
+	cd readers/infrahub && $(abspath $(VENV))/bin/pytest -q
+	cd readers/netbox && $(abspath $(VENV))/bin/pytest -q
+	cd readers/nautobot && $(abspath $(VENV))/bin/pytest -q
 
 # The live tier: booted images on the local driver, on demand (CONTRIBUTING.md): tests/live, and the conformance
 # suite on the local harness. Load local/.env first.
 live:
-	cd core && FYLGJA_CONFORMANCE_DRIVER=containerlab .venv/bin/pytest -q -rA -m live tests/live tests/conformance
+	cd core && FYLGJA_CONFORMANCE_DRIVER=containerlab $(abspath $(VENV))/bin/pytest -q -rA -m live tests/live tests/conformance
 
 # The cluster tier: the clabernetes driver's calls on the k3s cluster, on demand (CONTRIBUTING.md). Load local/.env first.
 cluster:
-	cd core && .venv/bin/pytest -q -rA -m cluster tests/cluster
+	cd core && $(abspath $(VENV))/bin/pytest -q -rA -m cluster tests/cluster
 
 # The conformance suite alone, on the harness of the driver DRIVER names: containerlab (the default) under the live
 # tier's marker on this host, clabernetes under the cluster tier's against the deployed core. Load local/.env first.
@@ -79,14 +79,14 @@ CONFORMANCE_MARKER = $(if $(filter containerlab,$(DRIVER)),live,$(if $(filter cl
 
 conformance:
 	$(if $(CONFORMANCE_MARKER),,$(error DRIVER is containerlab or clabernetes))
-	cd core && FYLGJA_CONFORMANCE_DRIVER=$(DRIVER) .venv/bin/pytest -q -rA -m $(CONFORMANCE_MARKER) tests/conformance
+	cd core && FYLGJA_CONFORMANCE_DRIVER=$(DRIVER) $(abspath $(VENV))/bin/pytest -q -rA -m $(CONFORMANCE_MARKER) tests/conformance
 
 # mypy runs four times: the core's tests, infrahub/'s, netbox/'s and nautobot/'s would name modules alike in one run.
 lint:
-	cd core && .venv/bin/ruff check --config pyproject.toml . ../scripts ../readme_links.py ../infrahub ../netbox ../nautobot && .venv/bin/mypy && .venv/bin/mypy ../infrahub/seed ../infrahub/tests ../scripts/infrahub_dev.py && .venv/bin/mypy ../netbox/seed ../netbox/tests ../scripts/netbox_dev.py && .venv/bin/mypy ../nautobot/seed ../nautobot/tests ../scripts/nautobot_dev.py
-	cd readers/infrahub && ../../core/.venv/bin/ruff check --config pyproject.toml . && ../../core/.venv/bin/mypy
-	cd readers/netbox && ../../core/.venv/bin/ruff check --config pyproject.toml . && ../../core/.venv/bin/mypy
-	cd readers/nautobot && ../../core/.venv/bin/ruff check --config pyproject.toml . && ../../core/.venv/bin/mypy
+	cd core && $(abspath $(VENV))/bin/ruff check --config pyproject.toml . ../scripts ../readme_links.py ../infrahub ../netbox ../nautobot && $(abspath $(VENV))/bin/mypy && $(abspath $(VENV))/bin/mypy ../infrahub/seed ../infrahub/tests ../scripts/infrahub_dev.py && $(abspath $(VENV))/bin/mypy ../netbox/seed ../netbox/tests ../scripts/netbox_dev.py && $(abspath $(VENV))/bin/mypy ../nautobot/seed ../nautobot/tests ../scripts/nautobot_dev.py
+	cd readers/infrahub && $(abspath $(VENV))/bin/ruff check --config pyproject.toml . && $(abspath $(VENV))/bin/mypy
+	cd readers/netbox && $(abspath $(VENV))/bin/ruff check --config pyproject.toml . && $(abspath $(VENV))/bin/mypy
+	cd readers/nautobot && $(abspath $(VENV))/bin/ruff check --config pyproject.toml . && $(abspath $(VENV))/bin/mypy
 
 # Every relative link and anchor in the tracked Markdown resolves in a clone.
 linkcheck:
@@ -138,56 +138,6 @@ infrahub-up:
 infrahub-down:
 	python3 -I scripts/infrahub_dev.py down --local $(LOCAL) --infrahub $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git $(PURGED)
 
-# The development NetBox, the Compose project fylgja-core-netbox: local/.env's missing names written, never printed;
-# netbox-docker's release fetched once; a project network of another subnet than the override's recreated, its
-# containers removed and its volumes kept; the plugin's image built, started, and waited for until Docker calls netbox
-# healthy, its worker started, and /api/status/ names both versions and a running worker, read with the superuser's
-# token, provisioned into local/.env where it lacks one or NetBox refuses it.
-netbox-up:
-	python3 -I scripts/netbox_dev.py up --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml
-
-# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env, the
-# release and the image stay.
-netbox-down:
-	python3 -I scripts/netbox_dev.py down --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml $(PURGED)
-
-# The development Nautobot, the Compose project fylgja-core-nautobot: local/.env's missing names written, never
-# printed; local/nautobot/git made, the directory the git service serves; the image built from nautobot/dev/, started,
-# and waited for until /health/ answers 200 from the host (Docker's word is not asked), then /api/status/ names both
-# versions and a running worker, read with the superuser's token, the line local/.env holds, which the image takes at
-# each start.
-nautobot-up:
-	$(call renamed,GOLDEN_CONFIG_VERSION,NAUTOBOT_GOLDEN_CONFIG_VERSION)
-	$(call renamed,NAUTOBOT_PYTHON,NAUTOBOT_PYTHON_VERSION)
-	python3 -I scripts/nautobot_dev.py up --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(NAUTOBOT_GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON_VERSION)
-
-# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env,
-# local/nautobot/git and the image stay.
-nautobot-down:
-	python3 -I scripts/nautobot_dev.py down --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(NAUTOBOT_GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON_VERSION) $(PURGED)
-
-# The fixture network on the development Nautobot from nautobot/seed/main.yaml, found by its names or made, with
-# the probes' inactive configuration context; nautobot/seed/templates/ committed into local/nautobot/git's
-# templates.git, the repository the git service serves, where its tree is not main's; the repository, the GraphQL query
-# nautobot/seed/sotagg.graphql and Golden Config's installed Default Settings pointed at both, its group saved where
-# its stored members are not the tagged devices; Nautobot read back and refused, naming each difference and deleting
-# nothing, where it is not the fixture; and last each device rendered once, held to three-node.json's configuration
-# (CONTRIBUTING.md). Then the reader's account fylgja-reader at its least view grants, under which a render is the
-# superuser's, and its write-disabled token's line FYLGJA_NAUTOBOT_TOKEN in local/.env, kept where Nautobot still
-# takes it (nautobot/seed/account.py). Load local/.env first, and again after.
-nautobot-seed:
-	$(VENV)/bin/python nautobot/seed/seed.py --files nautobot/seed --git $(LOCAL)/nautobot/git
-	$(VENV)/bin/python nautobot/seed/account.py --env $(LOCAL)/.env
-
-# The fixture network on the development NetBox's main from netbox/seed/main.yaml, found by its names or made, with
-# the configuration template that renders it and the probes' inactive configuration context; main read back and
-# refused, naming each difference and deleting nothing, where it is not the fixture (CONTRIBUTING.md). Then the
-# reader's account at its least permissions, and its token's line in local/.env, kept where NetBox holds the token as
-# the account's and made again where it does not. Load local/.env first, and again after for the line.
-netbox-seed:
-	$(VENV)/bin/python netbox/seed/seed.py --files netbox/seed
-	$(VENV)/bin/python netbox/seed/account.py --env $(LOCAL)/.env
-
 # infrahubctl, in a venv of its own under local/infrahub/, so that the SDK meets nothing else (D-083): made by uv, at
 # the SDK's pin, and no part of the workspace.
 $(LOCAL)/infrahub/.venv/bin/infrahubctl:
@@ -219,17 +169,67 @@ infrahub-seed: infrahub-seed-given $(LOCAL)/infrahub/.venv/bin/infrahubctl
 # The Infrahub contract tier: infrahub/'s code, then the Infrahub reader's, against the running development Infrahub
 # (CONTRIBUTING.md). Load local/.env first.
 contract-infrahub:
-	cd infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl ../core/.venv/bin/pytest -q -rA -m contract_infrahub tests/contract
-	cd readers/infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl ../../core/.venv/bin/pytest -q -rA -m contract_infrahub tests/contract
+	cd infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl $(abspath $(VENV))/bin/pytest -q -rA -m contract_infrahub tests/contract
+	cd readers/infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl $(abspath $(VENV))/bin/pytest -q -rA -m contract_infrahub tests/contract
+
+# The development NetBox, the Compose project fylgja-core-netbox: local/.env's missing names written, never printed;
+# netbox-docker's release fetched once; a project network of another subnet than the override's recreated, its
+# containers removed and its volumes kept; the plugin's image built, started, and waited for until Docker calls netbox
+# healthy, its worker started, and /api/status/ names both versions and a running worker, read with the superuser's
+# token, provisioned into local/.env where it lacks one or NetBox refuses it.
+netbox-up:
+	python3 -I scripts/netbox_dev.py up --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml
+
+# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env, the
+# release and the image stay.
+netbox-down:
+	python3 -I scripts/netbox_dev.py down --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml $(PURGED)
+
+# The fixture network on the development NetBox's main from netbox/seed/main.yaml, found by its names or made, with
+# the configuration template that renders it and the probes' inactive configuration context; main read back and
+# refused, naming each difference and deleting nothing, where it is not the fixture (CONTRIBUTING.md). Then the
+# reader's account at its least permissions, and its token's line in local/.env, kept where NetBox holds the token as
+# the account's and made again where it does not. Load local/.env first, and again after for the line.
+netbox-seed:
+	$(VENV)/bin/python netbox/seed/seed.py --files netbox/seed
+	$(VENV)/bin/python netbox/seed/account.py --env $(LOCAL)/.env
 
 # The NetBox contract tier: netbox/'s code, then the NetBox reader's, against the running development NetBox
 # (CONTRIBUTING.md). Load local/.env first.
 contract-netbox:
-	cd netbox && ../core/.venv/bin/pytest -q -rA -m contract_netbox tests/contract
-	cd readers/netbox && ../../core/.venv/bin/pytest -q -rA -m contract_netbox tests/contract
+	cd netbox && $(abspath $(VENV))/bin/pytest -q -rA -m contract_netbox tests/contract
+	cd readers/netbox && $(abspath $(VENV))/bin/pytest -q -rA -m contract_netbox tests/contract
+
+# The development Nautobot, the Compose project fylgja-core-nautobot: local/.env's missing names written, never
+# printed; local/nautobot/git made, the directory the git service serves; the image built from nautobot/dev/, started,
+# and waited for until /health/ answers 200 from the host (Docker's word is not asked), then /api/status/ names both
+# versions and a running worker, read with the superuser's token, the line local/.env holds, which the image takes at
+# each start.
+nautobot-up:
+	$(call renamed,GOLDEN_CONFIG_VERSION,NAUTOBOT_GOLDEN_CONFIG_VERSION)
+	$(call renamed,NAUTOBOT_PYTHON,NAUTOBOT_PYTHON_VERSION)
+	python3 -I scripts/nautobot_dev.py up --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(NAUTOBOT_GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON_VERSION)
+
+# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env,
+# local/nautobot/git and the image stay.
+nautobot-down:
+	python3 -I scripts/nautobot_dev.py down --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(NAUTOBOT_GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON_VERSION) $(PURGED)
+
+# The fixture network on the development Nautobot from nautobot/seed/main.yaml, found by its names or made, with
+# the probes' inactive configuration context; nautobot/seed/templates/ committed into local/nautobot/git's
+# templates.git, the repository the git service serves, where its tree is not main's; the repository, the GraphQL query
+# nautobot/seed/sotagg.graphql and Golden Config's installed Default Settings pointed at both, its group saved where
+# its stored members are not the tagged devices; Nautobot read back and refused, naming each difference and deleting
+# nothing, where it is not the fixture; and last each device rendered once, held to three-node.json's configuration
+# (CONTRIBUTING.md). Then the reader's account fylgja-reader at its least view grants, under which a render is the
+# superuser's, and its write-disabled token's line FYLGJA_NAUTOBOT_TOKEN in local/.env, kept where Nautobot still
+# takes it (nautobot/seed/account.py). Load local/.env first, and again after.
+nautobot-seed:
+	$(VENV)/bin/python nautobot/seed/seed.py --files nautobot/seed --git $(LOCAL)/nautobot/git
+	$(VENV)/bin/python nautobot/seed/account.py --env $(LOCAL)/.env
 
 # The Nautobot contract tier: nautobot/'s code, then the Nautobot reader's, against the running development Nautobot
 # (CONTRIBUTING.md). Load local/.env first.
 contract-nautobot:
-	cd nautobot && ../core/.venv/bin/pytest -q -rA -m contract_nautobot tests/contract
-	cd readers/nautobot && ../../core/.venv/bin/pytest -q -rA -m contract_nautobot tests/contract
+	cd nautobot && $(abspath $(VENV))/bin/pytest -q -rA -m contract_nautobot tests/contract
+	cd readers/nautobot && $(abspath $(VENV))/bin/pytest -q -rA -m contract_nautobot tests/contract

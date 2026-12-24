@@ -58,9 +58,9 @@ testpaths = ["tests"]
 # tests/ on the path, so the tests import the fake source.
 pythonpath = ["tests"]
 markers = [
-    "contract: runs against the development Infrahub; make contract",
+    "contract_infrahub: runs against the development Infrahub; make contract-infrahub",
 ]
-addopts = "-p no:cacheprovider -m 'not contract'"
+addopts = "-p no:cacheprovider -m 'not contract_infrahub'"
 
 [tool.ruff]
 line-length = 120

@@ -20,7 +20,7 @@ pass's time.
 
 - [ ] `make venv`, `make lint`, `make test`
 - [ ] `make live`
-- [ ] Infrahub: up, registered, seeded, `make contract`
+- [ ] Infrahub: up, registered, seeded, `make contract-infrahub`
 - [ ] NetBox: up, seeded, `make contract-netbox`
 - [ ] Nautobot: up, seeded, `make contract-nautobot`
 - [ ] The cluster: `make cluster`

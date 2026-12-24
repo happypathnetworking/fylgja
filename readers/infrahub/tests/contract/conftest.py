@@ -1,7 +1,8 @@
 """The reader's contract tier: the reader against the running development Infrahub (CONTRIBUTING.md, Test tiers).
 
-Every test under tests/contract is marked `contract`: `make test` deselects them, and `make contract` runs them with
-`local/.env` loaded and `FYLGJA_INFRAHUB_SEED` set on its command line, the path of the main checkout's `seed.json`.
+Every test under tests/contract is marked `contract_infrahub`: `make test` deselects them, and `make
+contract-infrahub` runs them with `local/.env` loaded and `FYLGJA_INFRAHUB_SEED` set on its command line, the path of
+the main checkout's `seed.json`.
 The variables are read inside the fixtures, never at import, since the pure tier collects this file too. Without
 `FYLGJA_INFRAHUB_ADDRESS` or `FYLGJA_INFRAHUB_TOKEN` every test is skipped, and fails where `CI` is set; a test that
 writes needs the writer's `FYLGJA_INFRAHUB_WRITE_TOKEN` too, and one that reads the seed `FYLGJA_INFRAHUB_SEED`.
@@ -96,10 +97,10 @@ def _first(request: httpx.Request) -> str:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    """Mark every test under tests/contract `contract`, before `-m` selects, and run `LAST` after every other."""
+    """Mark every test under tests/contract `contract_infrahub` before `-m` selects, and run `LAST` last."""
     for item in items:
         if item.path.is_relative_to(_HERE):
-            item.add_marker(pytest.mark.contract)
+            item.add_marker(pytest.mark.contract_infrahub)
     items.sort(key=lambda item: item.path.is_relative_to(_HERE) and item.name == LAST)
 
 
@@ -116,7 +117,7 @@ def need(*names: str) -> None:
     __tracebackhide__ = True
     missing = [name for name in names if not os.environ.get(name)]
     if missing:
-        refuse(f"the contract tier needs {', '.join(missing)} set: load local/.env and run make contract")
+        refuse(f"the contract tier needs {', '.join(missing)} set: load local/.env and run make contract-infrahub")
 
 
 def said(e: Exception) -> str:

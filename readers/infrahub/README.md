@@ -157,7 +157,7 @@ is verified on the new version before `SUPPORTED` names it.
    set -a; . local/.env; set +a
    make infrahub-register
    make infrahub-seed
-   make contract
+   make contract-infrahub
    ```
 
 2. **Each recorded fact the code leans on, read again** on the new version, and recorded under a

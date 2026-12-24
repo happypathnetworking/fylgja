@@ -90,7 +90,7 @@ In this order, each source stopped before the next is started:
    `make venv` refuses the host's uv, say so and stop.
 2. `make live`.
 3. Infrahub: `make infrahub-up`, `make infrahub-register`, `make infrahub-seed`,
-   `make contract`, `make infrahub-down`.
+   `make contract-infrahub`, `make infrahub-down`.
 4. NetBox: `make netbox-up`, `make netbox-seed`, `make contract-netbox`, `make netbox-down`.
 5. Nautobot: `make nautobot-up`, `make nautobot-seed`, `make contract-nautobot`,
    `make nautobot-down`.

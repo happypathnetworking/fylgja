@@ -1,7 +1,7 @@
 # fylgja-core (CONTRIBUTING.md).
 
 .PHONY: all venv test live cluster conformance lint linkcheck wheelcheck wheels image imagecheck infrahub-up \
-	infrahub-down infrahub-register infrahub-seed contract netbox-up netbox-down netbox-seed contract-netbox \
+	infrahub-down infrahub-register infrahub-seed contract-infrahub netbox-up netbox-down netbox-seed contract-netbox \
 	nautobot-up nautobot-down nautobot-seed contract-nautobot
 
 VENV := core/.venv
@@ -202,11 +202,11 @@ infrahub-register: $(LOCAL)/infrahub/.venv/bin/infrahubctl
 infrahub-seed: $(LOCAL)/infrahub/.venv/bin/infrahubctl
 	$(VENV)/bin/python infrahub/seed/seed.py --branch $(SEED_BRANCH) --files infrahub/seed --out $(LOCAL)/infrahub/seed.json --ctl $(LOCAL)/infrahub/.venv/bin/infrahubctl --schema readers/infrahub/schema/fylgja-probe.yml
 
-# The contract tier: infrahub/'s code, then the reader's, against the running development Infrahub (CONTRIBUTING.md).
-# Load local/.env first.
-contract:
-	cd infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl ../core/.venv/bin/pytest -q -rA -m contract tests/contract
-	cd readers/infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl ../../core/.venv/bin/pytest -q -rA -m contract tests/contract
+# The Infrahub contract tier: infrahub/'s code, then the Infrahub reader's, against the running development Infrahub
+# (CONTRIBUTING.md). Load local/.env first.
+contract-infrahub:
+	cd infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl ../core/.venv/bin/pytest -q -rA -m contract_infrahub tests/contract
+	cd readers/infrahub && FYLGJA_INFRAHUB_SEED=$(LOCAL)/infrahub/seed.json FYLGJA_INFRAHUB_CTL=$(LOCAL)/infrahub/.venv/bin/infrahubctl ../../core/.venv/bin/pytest -q -rA -m contract_infrahub tests/contract
 
 # The NetBox contract tier: netbox/'s code, then the NetBox reader's, against the running development NetBox
 # (CONTRIBUTING.md). Load local/.env first.

@@ -34,7 +34,8 @@ version; the rows below are where a pass reads it.
 |---|---|---|
 | containerlab | `CONTRIBUTING.md`, "Tooling"; the host's install | GitHub releases of `srl-labs/containerlab`. It is pinned to the version clabernetes embeds, and moves with it |
 | clabernetes | `CONTRIBUTING.md`, "Tooling"; the cluster's install | GitHub releases of `srl-labs/clabernetes` |
-| k3s, kubectl, crane, Docker, Docker Compose, Versity S3 Gateway | `CONTRIBUTING.md`, "Tooling"; the host's and the cluster's installs | Each project's GitHub releases. A move is the maintainer's act on the host or the cluster, then a reading |
+| k3s, kubectl, crane, Docker, Docker Compose | `CONTRIBUTING.md`, "Tooling"; the host's and the cluster's installs | Each project's GitHub releases. A move is the maintainer's act on the host or the cluster, then a reading |
+| Versity S3 Gateway | `deploy/versity.yaml`, twice; `deploy/README.md`; `core/tests/test_deploy.py`; `core/tests/fake_s3.py`; `core/tests/live/test_object_store_live.py`; `CONTRIBUTING.md`; the cluster's install | GitHub releases of `versity/versitygw`. The live tier reads it before the cluster's is moved |
 | SR Linux | `psp/nokia_srlinux.yaml`, `versions` and each image's `ref` | GitHub Container Registry, `nokia/srlinux` |
 | cEOS | `psp/arista_eos.yaml`, `versions` and each image's `ref` | Arista's download site, behind a login: ask the maintainer what is there |
 
@@ -45,7 +46,7 @@ measured, by the live tier and the conformance suite on it, before the package l
 
 | Pin | In the tree | Releases |
 |---|---|---|
-| Python | `requires-python` in each `pyproject.toml`; the `Dockerfile`'s base image, by tag and digest, twice; `nautobot/dev/compose.yml`'s `git` image; `Makefile` `NAUTOBOT_PYTHON_VERSION`; `.github/workflows/ci.yml` and `publish.yml`, `python-version` | python.org's release pages; Docker Hub, `python` |
+| Python | `requires-python` in each `pyproject.toml`; the `Dockerfile`'s base image, by tag and digest, twice, and its row in `design/architecture.md`; `nautobot/dev/compose.yml`'s `git` image; `Makefile` `NAUTOBOT_PYTHON_VERSION`; `.github/workflows/ci.yml` and `publish.yml`, `python-version`; the comments beside each, and the tests that hold them, which `make test` names | python.org's release pages; Docker Hub, `python` |
 | uv | Every place `CONTRIBUTING.md`, "Tooling", names under its table | GitHub releases of `astral-sh/uv` |
 | setuptools | `build-constraints.txt` | PyPI, `setuptools`. Taken by hand after a wheel check passes on it |
 | The base install's floors and the `server` extra's pins | `core/pyproject.toml`; each reader's `pyproject.toml` | PyPI, each project |
@@ -62,3 +63,8 @@ measured, by the live tier and the conformance suite on it, before the package l
 
 Its `CONTRIBUTING.md`, "Tooling", is its own list. Its pins of the core and the readers move
 when a release of them exists, never before: it installs what is published.
+
+| Pin | In its tree | Releases |
+|---|---|---|
+| Prefect | Its orchestrator's `pyproject.toml`, then `uv lock`; `CONTRIBUTING.md`, "Tooling" | PyPI, `prefect`. How a cancelled run ends is read again on a new one |
+| Infrahub, its SDK and the schema library; NetBox, netbox-docker and netbox-branching | Its own `Makefile` and `infrahub/schema/dcim/COMMIT` | As above; moved after this repository's |

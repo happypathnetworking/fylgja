@@ -1543,7 +1543,8 @@ behind `main` is warned of and never refused; the seam's members are `again` and
 `scope_remedy`, and the edge's source's `claim`; `main` and the head are read three times at
 most; the example's wheel requires each reader ([D-100](decisions.md#d-100)); and
 `make contract` stays Infrahub's beside `make contract-netbox`
-([D-099](decisions.md#d-099)).
+([D-099](decisions.md#d-099)); it is `make contract-infrahub` since 2026-12-24
+([D-141](decisions.md#d-141)).
 
 ## Phase 10: the first release (settled 2026-11-13)
 

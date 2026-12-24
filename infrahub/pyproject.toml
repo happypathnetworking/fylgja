@@ -4,6 +4,6 @@
 testpaths = ["tests"]
 pythonpath = ["seed", "../scripts"]
 markers = [
-    "contract: reads and writes the development Infrahub, under tests/contract; deselected by default",
+    "contract_infrahub: reads and writes the development Infrahub, under tests/contract; deselected by default",
 ]
-addopts = "-p no:cacheprovider -m 'not contract'"
+addopts = "-p no:cacheprovider -m 'not contract_infrahub'"

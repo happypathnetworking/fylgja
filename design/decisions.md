@@ -159,6 +159,7 @@ already have been weighed.
 | [D-132](#d-132) | 1.1.0's candidate accepted as made: `1.1.0rc1` installed from TestPyPI, both demonstrations passed from a clone of `fylgja-examples` at its candidate branch, `nornir-ospf`'s in the same clone, and each tier here whole on the candidate's commit | The project and its shape |
 | [D-133](#d-133) | Maintenance is a lane of its own: a pass each month, an issue with a note for each change, and a release on the maintainer's word | Process and repository |
 | [D-139](#d-139) | A read of `main` at a past time is judged by Infrahub's event log where a stamp is later than the time read, and refused where the log cannot say | Intent and the blueprint |
+| [D-141](#d-141) | Infrahub's contract tier is `make contract-infrahub`, and no tier is a bare `make contract` | The API and its clients |
 
 The [Parked](#parked) and [Open questions](#open-questions) sections follow the entries.
 
@@ -7101,6 +7102,8 @@ the reader's `redact` is. Details D-096 in the seed's targets, the accounts and 
 branch. The rest of each stands.
 Detailed by [D-127](#d-127) on 2026-11-19 (phase 12): the development NetBox here keeps what the
 NetBox reader's tiers read; `fylgja-examples` runs its own, on a subnet of its own.
+Superseded in one name by [D-141](#d-141) on 2026-12-24: Infrahub's tier is `make
+contract-infrahub`. Why each source's tier is a target of its own stands.
 
 #### Context
 
@@ -7214,6 +7217,43 @@ The reader's `redact` and the example:
   branch ([D-100](#d-100)).
 - [core.md](core.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) say the development NetBox as
   built.
+
+
+<a id="d-141"></a>
+### D-141 — Infrahub's contract tier is `make contract-infrahub`, and no tier is a bare `make contract`
+
+**Status:** Accepted 2026-12-24 (#4). Supersedes [D-099](#d-099) in one name: "`make contract` stays
+Infrahub's". Its reason stands: either source's tier runs with the other source stopped.
+
+#### Context
+
+Infrahub's tier was named when there was one source. NetBox's and Nautobot's were then named for
+theirs, in the target, the marker and the tier's name, and Infrahub's was not. So `make contract`
+read as all three and ran one.
+
+#### Options considered
+
+- **`make infrahub-contract`**, as a source's other targets are named (`infrahub-up`). Not taken: the
+  contract tier is a tier, as `live` and `conformance` are, and it would rename three targets where
+  one is wrong.
+- **`make contract SOURCE=infrahub`**, as `make conformance DRIVER=clabernetes`. Not taken: `SOURCE`
+  in `fylgja-examples` already means the orchestrator's change source.
+- **The old name kept beside the new.** Not taken: the old name is the fault.
+- **`make contract-infrahub`.** Chosen.
+
+#### Decision
+
+The target is `make contract-infrahub`, the marker `contract_infrahub` and the tier "Contract
+(Infrahub)". There is no target `contract`. A source added later names its tier the same way:
+`core/tests/test_makefile.py` holds each source its `SOURCES` lists.
+
+#### Consequences
+
+- `make contract` now ends in make's own "No rule to make target". Make targets are not held by a
+  major version ([compatibility.md](../docs/compatibility.md)).
+- `fylgja-examples` takes the same names in a change of its own.
+- Earlier entries here, the facts and the phase records keep the name of their day; phase 9's record
+  in [core.md](core.md) says beside it what the name is since.
 
 
 <a id="d-100"></a>

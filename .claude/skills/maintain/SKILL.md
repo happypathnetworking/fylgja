@@ -224,7 +224,7 @@ is worked as "A maintenance change" below.
 6. **Where the issue is `needs-live`**, the tier it touches is run from the main checkout,
    which must be clean: checked out detached at the branch's commit for the run, and put back
    on `main` after, the pass's issue saying so. On a detached head `make infrahub-register`
-   needs `REF=<branch>`.
+   needs `INFRAHUB_REF=<branch>`.
 7. **A source of truth's version** moves by its reader's own "Upgrading" section, step by
    step, and by nothing shorter.
 8. **Does it reach the wheels?** Where a user would see the change in a wheel, add its line

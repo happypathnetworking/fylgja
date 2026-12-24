@@ -30,10 +30,10 @@ The controller hands this file to each subagent with its task. Read `AGENTS.md` 
   (`set -a; . <main checkout>/local/.env; set +a; …`) and never show it.
 - **`local/.env` is loaded again after every target that writes it:** `make netbox-up`,
   `make netbox-seed`, `make nautobot-seed`, `make orchestrator-env` and `make infrahub-up`.
-  `make infrahub-register` on a detached head needs `REF=<branch>`. Phase 12's Task 6 failed
-  three times on these: it sent a token `netbox-up` had re-provisioned after it was loaded
-  (HTTP 403), read a reader token the seed had since rewritten (403), and registered with no
-  REF on a detached head.
+  `make infrahub-register` on a detached head needs `INFRAHUB_REF=<branch>`. Phase 12's
+  Task 6 failed three times on these: it sent a token `netbox-up` had re-provisioned after it
+  was loaded (HTTP 403), read a reader token the seed had since rewritten (403), and registered
+  from a detached head with no branch given.
 - **Live, Docker and cluster runs** happen only when your dispatch says the window is yours,
   one at a time, and you remove whatever you started.
 - **A behaviour of a running system** is read before a line relies on it, and recorded in

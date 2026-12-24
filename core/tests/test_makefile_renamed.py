@@ -21,7 +21,7 @@ CASES = [(old, new, target) for old, (new, targets) in RENAMED.items() for targe
 
 def _make(target: str, *given: str, **environment: str) -> subprocess.CompletedProcess[str]:
     """`make -n target`, `given` on its command line and `environment` around it, with none of the names around it."""
-    outside = {"MAKEFLAGS", "MAKEOVERRIDES", "MFLAGS", *RENAMED, *(new for new, _ in RENAMED.values())}
+    outside = {"MAKEFLAGS", "MAKELEVEL", "MAKEOVERRIDES", "MFLAGS", *RENAMED, *(new for new, _ in RENAMED.values())}
     kept = {k: v for k, v in os.environ.items() if k not in outside}
     return subprocess.run(
         ["make", "-n", target, *given], cwd=ROOT, env=kept | environment, capture_output=True, text=True, check=False

@@ -11,21 +11,22 @@ MAIN := $(shell dirname "$$(git rev-parse --path-format=absolute --git-common-di
 LOCAL ?= $(MAIN)/local
 
 # The development Infrahub (CONTRIBUTING.md): its version, the SDK's for infrahubctl, the ref registered, the
-# seeded branch and PURGE=1 (no other value) for an infrahub-down that removes the volumes.
+# seeded branch.
 INFRAHUB_VERSION ?= 1.12.5
 INFRAHUB_SDK_VERSION ?= 1.24.0
 REF ?= $(shell git branch --show-current)
 SEED_BRANCH ?= third-link
-PURGE ?=
 
-# The development NetBox (CONTRIBUTING.md): NetBox's version, netbox-docker's release and the branching plugin's;
-# PURGE=1 above, and no other value, for a netbox-down that removes the volumes.
+# PURGE=1 on a make command line, and no other value, has a source's stop remove its volumes. One a make above hands
+# down in MAKEFLAGS counts as a command line's; the environment's, exported by a shell or by local/.env, does not.
+PURGED = $(if $(and $(filter 1,$(PURGE)),$(filter command line,$(origin PURGE))),--purge)
+
+# The development NetBox (CONTRIBUTING.md): NetBox's version, netbox-docker's release and the branching plugin's.
 NETBOX_VERSION ?= 4.7.6
 NETBOX_DOCKER_VERSION ?= 5.1.2
 NETBOX_BRANCHING_VERSION ?= 1.2.4
 
-# The development Nautobot (CONTRIBUTING.md): Nautobot's version, Golden Config's and the image's Python; PURGE=1
-# above, and no other value, for a nautobot-down that removes the volumes.
+# The development Nautobot (CONTRIBUTING.md): Nautobot's version, Golden Config's and the image's Python.
 NAUTOBOT_VERSION ?= 3.2.11
 GOLDEN_CONFIG_VERSION ?= 3.1.0
 NAUTOBOT_PYTHON ?= 3.14
@@ -128,10 +129,10 @@ imagecheck: image
 infrahub-up:
 	python3 -I scripts/infrahub_dev.py up --local $(LOCAL) --version $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git
 
-# Stopped, its containers, network and volumes kept; PURGE=1, and no other value, removes them and
+# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them and
 # local/infrahub/seed.json.
 infrahub-down:
-	python3 -I scripts/infrahub_dev.py down --local $(LOCAL) --version $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git $(if $(filter 1,$(PURGE)),--purge)
+	python3 -I scripts/infrahub_dev.py down --local $(LOCAL) --version $(INFRAHUB_VERSION) --override infrahub/dev/compose.override.yml --repo $(MAIN)/.git $(PURGED)
 
 # The development NetBox, the Compose project fylgja-core-netbox: local/.env's missing names written, never printed;
 # netbox-docker's release fetched once; a project network of another subnet than the override's recreated, its
@@ -141,10 +142,10 @@ infrahub-down:
 netbox-up:
 	python3 -I scripts/netbox_dev.py up --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml
 
-# Stopped, its containers, network and volumes kept; PURGE=1, and no other value, removes them. local/.env, the
+# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env, the
 # release and the image stay.
 netbox-down:
-	python3 -I scripts/netbox_dev.py down --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml $(if $(filter 1,$(PURGE)),--purge)
+	python3 -I scripts/netbox_dev.py down --local $(LOCAL) --netbox $(NETBOX_VERSION) --docker $(NETBOX_DOCKER_VERSION) --branching $(NETBOX_BRANCHING_VERSION) --override netbox/dev/compose.override.yml $(PURGED)
 
 # The development Nautobot, the Compose project fylgja-core-nautobot: local/.env's missing names written, never
 # printed; local/nautobot/git made, the directory the git service serves; the image built from nautobot/dev/, started,
@@ -154,10 +155,10 @@ netbox-down:
 nautobot-up:
 	python3 -I scripts/nautobot_dev.py up --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON)
 
-# Stopped, its containers, network and volumes kept; PURGE=1, and no other value, removes them. local/.env,
+# Stopped, its containers, network and volumes kept; PURGE=1 on the command line removes them. local/.env,
 # local/nautobot/git and the image stay.
 nautobot-down:
-	python3 -I scripts/nautobot_dev.py down --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON) $(if $(filter 1,$(PURGE)),--purge)
+	python3 -I scripts/nautobot_dev.py down --local $(LOCAL) --nautobot $(NAUTOBOT_VERSION) --golden-config $(GOLDEN_CONFIG_VERSION) --python $(NAUTOBOT_PYTHON) $(PURGED)
 
 # The fixture network on the development Nautobot from nautobot/seed/main.yaml, found by its names or made, with
 # the probes' inactive configuration context; nautobot/seed/templates/ committed into local/nautobot/git's

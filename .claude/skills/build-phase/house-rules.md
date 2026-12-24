@@ -24,7 +24,11 @@ The controller hands this file to each subagent with its task. Read `AGENTS.md` 
 - **Commits.** Conventional commits whose body says why; where your brief gives the message,
   use it. End each with the trailer line your dispatch gives.
 - **The tree holds no host name, address or value of a site.** Tests and fixtures use the
-  documentation ranges (192.0.2.0/24, 198.51.100.0/24) and reserved names (`*.example`).
+  documentation ranges (192.0.2.0/24, 198.51.100.0/24) and reserved names (`*.example`). A test
+  that makes a network on the host takes it from RFC 2544's benchmarking range, as
+  `free_benchmarking_subnet` in `core/tests/live/test_containerlab_driver_live.py` does: the
+  development sources' networks hold the documentation ranges, and a source keeps its network
+  when it is stopped.
 - **Credentials are never printed, logged or written.** `local/.env` exists in the main
   checkout alone: load it in the same command as the run that needs it
   (`set -a; . <main checkout>/local/.env; set +a; …`) and never show it.

@@ -55,7 +55,8 @@ its exit status and its seconds as the last two lines:
 1. In the main checkout: `git fetch`, then `main` checked out, clean, and the same commit as
    `origin/main`. `fylgja-examples`' checkout, beside this one (`../fylgja-examples`), the
    same. Where either is on another branch, holds a change or differs from its `origin`, say
-   what holds it and stop: the pass reads `main` as GitHub holds it.
+   what holds it and stop: the pass reads `main` as GitHub holds it. A branch whose pull request
+   is merged and whose tree is `main`'s holds nothing: go back to `main`.
 2. Read the last pass's issue (`gh issue list --label maintenance-pass --state all --limit 1`):
    its tier times are what this pass's are compared with, and what it left is this pass's
    first reading. Where there is none, this is the first pass.
@@ -63,17 +64,22 @@ its exit status and its seconds as the last two lines:
    (`gh pr list --label maintenance --state all`). For each one merged, find its worktree
    (`git worktree list`), remove it (`git worktree remove`), and remove its local branch with
    `git branch -D`: `-d` refuses, since the maintainer's merge is a squash. Name each one
-   still open to the maintainer.
+   still open to the maintainer. The squash leaves the branch at `origin` too: name each such
+   branch, for the maintainer to delete.
 4. Ask the maintainer, once, about the cluster: where `KUBECONFIG`, `FYLGJA_CLABERNETES_NAMESPACE`
    and `FYLGJA_POD_CIDR` are to be read from if `local/.env` does not hold them, and whether
    `main`'s image is to be built, pushed and deployed for this pass (`CONTRIBUTING.md`,
    "Running the core on a cluster", with the site's values from where they say). On no, the
    deployed core is read as it is.
-5. File this pass's issue from `.github/ISSUE_TEMPLATE/maintenance-pass.md`, titled
+5. Read whether `fylgja-examples` still has a demonstration's runner or its Prefect up from an
+   earlier session: a demonstration refuses to start beside a runner it did not start. Name what
+   is up, and end it (`make demo-down`, `make prefect-down`, in that checkout) on the maintainer's
+   word.
+6. File this pass's issue from `.github/ISSUE_TEMPLATE/maintenance-pass.md`, titled
    `Maintenance pass YYYY-MM`, labelled `maintenance-pass`.
 
-The labels of "File" below were made in both repositories when the lane was set up. One that
-is missing is named to the maintainer and made on their word (`gh label create`).
+The labels of "File" below are made in both repositories. One that is missing is named to the
+maintainer and made on their word (`gh label create`).
 
 ### 2. The health run
 
@@ -104,8 +110,8 @@ In this order, each source stopped before the next is started:
    share the published ports. `local/` there is its own: its `local/.env` is loaded, never
    this repository's. In order: `make venv`, `make lint`, `make test`; `make infrahub-demo`,
    then `make demo-down`; `make netbox-demo`, then `make demo-down`; then its two contract
-   tiers, `make contract` and `make contract-netbox`, each with its source brought up and
-   seeded and the rest as its `CONTRIBUTING.md`, "Test tiers", says, and the source stopped
+   tiers, `make contract-infrahub` and `make contract-netbox`, each with its source brought up
+   and seeded and the rest as its `CONTRIBUTING.md`, "Test tiers", says, and the source stopped
    after.
 
 A source's volumes are kept (`PURGE=1` is not given) unless a procedure the pass is following
@@ -136,7 +142,8 @@ What the run is read for:
   runtime** is an issue whose note says whether it is maintenance or a phase, and nothing
   else is done to it in this pass.
 - **Security alerts**, in each repository:
-  `gh api --paginate repos/happypathnetworking/<repository>/dependabot/alerts --jq '.[] | select(.state=="open")'`.
+  `gh api --paginate repos/happypathnetworking/<repository>/dependabot/alerts --jq '.[] | select(.state=="open")'`,
+  where this repository is `fylgja`, not `fylgja-core`.
   A refusal (403, 404) is recorded in the pass's issue as "alerts not read", and never worked
   around. What an alert says is told to the maintainer in the session.
   - An alert on a dependency is worked as a pin: its issue is a `pin` issue that names the
@@ -147,8 +154,8 @@ What the run is read for:
 - **New issues**, in both repositories, opened since the last pass's issue was: each given its
   labels, or named to the maintainer where its kind is unclear.
 
-The first pass reads what each `gh` command above answers, and corrects this file where one
-answers otherwise than it says.
+An issue is read by `gh issue view <n> --json title,body,labels,comments`: without `--json` the
+command fails here.
 
 ### 4. File
 
@@ -172,6 +179,11 @@ issue's body is the same note, by `note-template.md` beside this file.
 Search before filing (`gh issue list --label maintenance --search "<words>"`): a finding
 already filed gets a comment, not a second issue. One issue is one pull request's worth: a
 finding that needs two is two issues, the second naming the first.
+
+Search `design/decisions.md` for the subject before the note is written: a decision may already
+make it a phase. "What it touches" is searched for in the whole tree, `design/architecture.md`
+with it; only the records are left out, `design/decisions.md`, `design/verified-facts.md` and
+`design/core.md`'s accounts of finished phases.
 
 ### 5. Work
 
@@ -207,7 +219,8 @@ is worked as "A maintenance change" below.
 3. **A reading the note names is made first**, before any line rests on it: recorded in
    `design/verified-facts.md` with its version and date, in a commit of its own
    (`docs(facts): …`). A container, a twin or a file the reading started, beyond the
-   development sources and their volumes, is removed.
+   development sources and their volumes, is removed. Its script and its output are saved under
+   the pass's directory, a command typed by hand among them.
 4. **Build it** test first: each new test is run and seen to fail before the code that makes
    it pass. Never run a formatter.
    - A decision that changes is a new entry in `design/decisions.md` at the next free number,
@@ -220,13 +233,18 @@ is worked as "A maintenance change" below.
 5. **Gates**, each read by its own exit status: `make lint`, `make test`, `make linkcheck`,
    `make wheelcheck`. One that outlasts the foreground limit is run whole in one background
    call, and its status read from the notification. Stage a new file before the last
-   `make test`: the tree's tests read tracked files.
+   `make test`: the tree's tests read tracked files. `make test`'s suites may be run at the same
+   time, each its line of the recipe, with `MAKELEVEL=1` set: a test that starts `make` is run
+   under one in CI, and there a `make` prints more.
 6. **Where the issue is `needs-live`**, the tier it touches is run from the main checkout,
    which must be clean: checked out detached at the branch's commit for the run, and put back
    on `main` after, the pass's issue saying so. On a detached head `make infrahub-register`
    needs `INFRAHUB_REF=<branch>`.
 7. **A source of truth's version** moves by its reader's own "Upgrading" section, step by
-   step, and by nothing shorter.
+   step, and by nothing shorter. The version moves in this repository first:
+   `fylgja-examples` installs the released readers, and on a version they do not list its
+   demonstrations warn `<source>.version.unverified`. Its pull request says so, or waits for the
+   release.
 8. **Does it reach the wheels?** Where a user would see the change in a wheel, add its line
    to `CHANGELOG.md`. A change that reaches a wheel and changes nothing a user sees adds no
    line. Where the changelog's head is a released version, the same pull request first has a
@@ -258,6 +276,10 @@ is worked as "A maintenance change" below.
 11. **Where `fylgja-examples` changes with it**, the same there: its issue, its branch, its
     gates (`make lint`, `make test`, `make linkcheck`, `make wheelcheck`), its pull request
     under the same headings, each description naming the other.
+12. **Changes that touch the same lines** are stacked, each branch cut from the one before, and
+    may share one live run at the top of the stack. A pull request is opened for the lowest
+    alone. Once it is merged, the next is rebased (`git rebase --onto origin/main <the merged
+    branch's commit>`), its tree compared with the one that was tested, and only then pushed.
 
 ## When to stop and ask
 

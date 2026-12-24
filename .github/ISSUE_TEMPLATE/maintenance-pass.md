@@ -28,7 +28,7 @@ pass's time.
 - [ ] `fylgja-examples`: `make lint`, `make test`
 - [ ] `fylgja-examples`: `make infrahub-demo`
 - [ ] `fylgja-examples`: `make netbox-demo`
-- [ ] `fylgja-examples`: `make contract`
+- [ ] `fylgja-examples`: `make contract-infrahub`
 - [ ] `fylgja-examples`: `make contract-netbox`
 
 ## Detect
